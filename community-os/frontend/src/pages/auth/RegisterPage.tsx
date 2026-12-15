@@ -10,7 +10,7 @@ import {
   CheckCircle2,
 } from "lucide-react"
 
-import { useForm } from "react-hook-form"
+import { useForm, useWatch } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 
 import {
@@ -38,15 +38,17 @@ const inputClass =
 
 export default function RegisterPage() {
   const [showPassword, setShowPassword] = useState(false)
+
   const [showConfirmPassword, setShowConfirmPassword] =
     useState(false)
+
   const [message, setMessage] = useState("")
 
   const {
     register,
     handleSubmit,
     setValue,
-    watch,
+    control,
     formState: { errors },
   } = useForm<RegisterFormData>({
     resolver: zodResolver(registerSchema),
@@ -59,7 +61,11 @@ export default function RegisterPage() {
     },
   })
 
-  const selectedRole = watch("role")
+  // React Compiler compatible role subscription
+  const selectedRole = useWatch({
+    control,
+    name: "role",
+  })
 
   const onSubmit = () => {
     setMessage(
@@ -115,6 +121,7 @@ export default function RegisterPage() {
                   onClick={() =>
                     setValue("role", role.value, {
                       shouldValidate: true,
+                      shouldDirty: true,
                     })
                   }
                   className={`relative rounded-xl border p-4 text-left transition ${
@@ -174,6 +181,7 @@ export default function RegisterPage() {
             type="text"
             autoComplete="name"
             placeholder="Enter your full name"
+            aria-invalid={!!errors.fullName}
             {...register("fullName")}
             className={inputClass}
           />
@@ -199,6 +207,7 @@ export default function RegisterPage() {
             type="email"
             autoComplete="email"
             placeholder="you@example.com"
+            aria-invalid={!!errors.email}
             {...register("email")}
             className={inputClass}
           />
@@ -225,6 +234,7 @@ export default function RegisterPage() {
               type={showPassword ? "text" : "password"}
               autoComplete="new-password"
               placeholder="Create a strong password"
+              aria-invalid={!!errors.password}
               {...register("password")}
               className={`${inputClass} pr-12`}
             />
@@ -234,7 +244,9 @@ export default function RegisterPage() {
               aria-label={
                 showPassword ? "Hide password" : "Show password"
               }
-              onClick={() => setShowPassword(!showPassword)}
+              onClick={() =>
+                setShowPassword((previous) => !previous)
+              }
               className="absolute right-4 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-white"
             >
               {showPassword ? (
@@ -269,6 +281,7 @@ export default function RegisterPage() {
               }
               autoComplete="new-password"
               placeholder="Confirm your password"
+              aria-invalid={!!errors.confirmPassword}
               {...register("confirmPassword")}
               className={`${inputClass} pr-12`}
             />
@@ -281,7 +294,9 @@ export default function RegisterPage() {
                   : "Show confirm password"
               }
               onClick={() =>
-                setShowConfirmPassword(!showConfirmPassword)
+                setShowConfirmPassword(
+                  (previous) => !previous
+                )
               }
               className="absolute right-4 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-white"
             >
@@ -305,7 +320,10 @@ export default function RegisterPage() {
           type="submit"
           className="flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-indigo-600 text-sm font-semibold text-white transition hover:bg-indigo-500"
         >
-          Create {selectedRole === "STUDENT" ? "Student" : "Mentor"} Account
+          Create{" "}
+          {selectedRole === "STUDENT" ? "Student" : "Mentor"}{" "}
+          Account
+
           <ArrowRight size={17} />
         </button>
 

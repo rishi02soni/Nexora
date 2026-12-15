@@ -1,0 +1,138 @@
+
+import type {
+  Cohort,
+  CohortMentor,
+} from "../types/cohort.types"
+
+export const cohortCategories = [
+  "Data Structures & Algorithms",
+  "Full Stack Development",
+  "System Design",
+  "Competitive Programming",
+  "Artificial Intelligence",
+  "Machine Learning",
+  "Cloud Computing",
+  "DevOps",
+  "Cyber Security",
+  "Other",
+]
+
+export const mockMentors: CohortMentor[] = [
+  {
+    id: "mentor-001",
+    fullName: "Aarav Sharma",
+    email: "aarav@example.com",
+    specialization: "Data Structures & Algorithms",
+  },
+  {
+    id: "mentor-002",
+    fullName: "Priya Verma",
+    email: "priya@example.com",
+    specialization: "Full Stack Development",
+  },
+  {
+    id: "mentor-003",
+    fullName: "Rahul Mehta",
+    email: "rahul@example.com",
+    specialization: "System Design",
+  },
+  {
+    id: "mentor-004",
+    fullName: "Ananya Singh",
+    email: "ananya@example.com",
+    specialization: "Competitive Programming",
+  },
+]
+
+export const mockCohorts: Cohort[] = [
+  {
+    id: "cohort-001",
+    name: "DSA Mastery 2026",
+    description:
+      "Master data structures, algorithms and technical interview preparation.",
+    category: "Data Structures & Algorithms",
+    level: "INTERMEDIATE",
+    status: "ACTIVE",
+    startDate: "2026-09-01",
+    endDate: "2027-01-31",
+    capacity: 150,
+    enrolledStudents: 120,
+    progress: 82,
+    mentorIds: ["mentor-001"],
+    invitationCode: "NX-DSA26",
+    createdAt: "2026-08-20T10:00:00Z",
+    updatedAt: "2026-12-15T10:00:00Z",
+  },
+  {
+    id: "cohort-002",
+    name: "Full Stack Development",
+    description:
+      "Build scalable web applications using modern frontend and backend technologies.",
+    category: "Full Stack Development",
+    level: "BEGINNER",
+    status: "ACTIVE",
+    startDate: "2026-10-01",
+    endDate: "2027-03-31",
+    capacity: 120,
+    enrolledStudents: 96,
+    progress: 64,
+    mentorIds: ["mentor-002"],
+    invitationCode: "NX-FULL26",
+    createdAt: "2026-09-20T10:00:00Z",
+    updatedAt: "2026-12-15T10:00:00Z",
+  },
+  {
+    id: "cohort-003",
+    name: "System Design Bootcamp",
+    description:
+      "Learn distributed systems, scalability, databases and software architecture.",
+    category: "System Design",
+    level: "ADVANCED",
+    status: "ACTIVE",
+    startDate: "2026-11-01",
+    endDate: "2027-04-30",
+    capacity: 100,
+    enrolledStudents: 78,
+    progress: 46,
+    mentorIds: ["mentor-003"],
+    invitationCode: "NX-SYS26",
+    createdAt: "2026-10-20T10:00:00Z",
+    updatedAt: "2026-12-15T10:00:00Z",
+  },
+  {
+    id: "cohort-004",
+    name: "Competitive Programming",
+    description:
+      "Improve problem-solving skills and competitive programming performance.",
+    category: "Competitive Programming",
+    level: "ADVANCED",
+    status: "ACTIVE",
+    startDate: "2026-11-15",
+    endDate: "2027-05-15",
+    capacity: 100,
+    enrolledStudents: 64,
+    progress: 35,
+    mentorIds: ["mentor-004"],
+    invitationCode: "NX-CP26",
+    createdAt: "2026-11-01T10:00:00Z",
+    updatedAt: "2026-12-15T10:00:00Z",
+  },
+  {
+    id: "cohort-005",
+    name: "AI & Machine Learning",
+    description:
+      "Explore artificial intelligence, machine learning and practical model development.",
+    category: "Machine Learning",
+    level: "INTERMEDIATE",
+    status: "UPCOMING",
+    startDate: "2027-01-15",
+    endDate: "2027-06-30",
+    capacity: 80,
+    enrolledStudents: 0,
+    progress: 0,
+    mentorIds: [],
+    invitationCode: "NX-AIML27",
+    createdAt: "2026-12-15T10:00:00Z",
+    updatedAt: "2026-12-15T10:00:00Z",
+  },
+]
