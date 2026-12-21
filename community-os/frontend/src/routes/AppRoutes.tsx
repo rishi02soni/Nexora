@@ -1,72 +1,69 @@
-import { lazy, Suspense } from "react"
-import { Routes, Route } from "react-router-dom"
-import { LoaderCircle } from "lucide-react"
 
-// Layouts
+import { lazy, Suspense } from "react"
+import { Route, Routes } from "react-router-dom"
+
 import PublicLayout from "@/layouts/PublicLayout"
 import AuthLayout from "@/layouts/AuthLayout"
 import DashboardLayout from "@/layouts/DashboardLayout"
 
-// Public Pages
+import ProtectedRoute from "@/routes/ProtectedRoute"
+import RoleRoute from "@/routes/RoleRoute"
+import DashboardRedirect from "@/routes/DashboardRedirect"
+
 import HomePage from "@/pages/public/HomePage"
 import NotFoundPage from "@/pages/public/NotFoundPage"
 
-// Authentication Pages
 import LoginPage from "@/pages/auth/LoginPage"
 import RegisterPage from "@/pages/auth/RegisterPage"
 import UnauthorizedPage from "@/pages/auth/UnauthorizedPage"
 import AccountStatusPage from "@/pages/auth/AccountStatusPage"
 
-// Route Guards
-import ProtectedRoute from "@/routes/ProtectedRoute"
-import RoleRoute from "@/routes/RoleRoute"
-import DashboardRedirect from "@/routes/DashboardRedirect"
-
 // ========================================
-// Lazy Loaded Admin Pages
+// Admin Dashboard
 // ========================================
 
-const AdminDashboard = lazy(
-  () => import("@/pages/dashboard/admin/AdminDashboard")
+const AdminDashboardPage = lazy(
+  () => import("@/pages/dashboard/admin/AdminDashboard"),
 )
 
+// ========================================
+// Admin Management Pages
+// ========================================
+
 const CohortsPage = lazy(
-  () => import("@/pages/dashboard/admin/CohortsPage")
+  () => import("@/pages/dashboard/admin/CohortsPage"),
 )
 
 const CohortDetailsPage = lazy(
-  () => import("@/pages/dashboard/admin/CohortDetailsPage")
+  () => import("@/pages/dashboard/admin/CohortDetailsPage"),
 )
 
 const StudentsPage = lazy(
-  () => import("@/pages/dashboard/admin/StudentsPage")
+  () => import("@/pages/dashboard/admin/StudentsPage"),
 )
 
 const StudentDetailsPage = lazy(
-  () => import("@/pages/dashboard/admin/StudentDetailsPage")
+  () => import("@/pages/dashboard/admin/StudentDetailsPage"),
 )
 
 const MentorsPage = lazy(
-  () => import("@/pages/dashboard/admin/MentorsPage")
+  () => import("@/pages/dashboard/admin/MentorsPage"),
 )
 
 const MentorDetailsPage = lazy(
-  () => import("@/pages/dashboard/admin/MentorDetailsPage")
+  () => import("@/pages/dashboard/admin/MentorDetailsPage"),
+)
+
+const AdminCoursesPage = lazy(
+  () => import("@/pages/dashboard/admin/AdminCoursesPage"),
+)
+
+const CourseCurriculumPage = lazy(
+  () => import("@/pages/dashboard/admin/CourseCurriculumPage"),
 )
 
 // ========================================
-// Student Development Dashboard
-// ========================================
-
-const StudentDashboardPage = import.meta.env.DEV
-  ? lazy(
-      () =>
-        import("@/pages/dashboard/student/StudentDashboardPage")
-    )
-  : null
-
-// ========================================
-// Development Layout
+// Development-only Dashboard Layout
 // ========================================
 
 const DevDashboardLayout = import.meta.env.DEV
@@ -74,55 +71,67 @@ const DevDashboardLayout = import.meta.env.DEV
   : null
 
 // ========================================
-// Global Page Loader
+// Student Dashboard Preview
 // ========================================
 
-function PageLoader() {
+const StudentDashboardPage = import.meta.env.DEV
+  ? lazy(() => import("@/pages/dashboard/student/StudentDashboardPage"))
+  : null
+
+// ========================================
+// Mentor Dashboard Preview
+// ========================================
+
+const MentorDashboardPage = import.meta.env.DEV
+  ? lazy(() => import("@/pages/dashboard/mentor/MentorDashboardPage"))
+  : null
+
+const MentorStudentsPage = import.meta.env.DEV
+  ? lazy(() => import("@/pages/dashboard/mentor/MentorStudentsPage"))
+  : null
+
+const MentorSessionsPage = import.meta.env.DEV
+  ? lazy(() => import("@/pages/dashboard/mentor/MentorSessionsPage"))
+  : null
+
+const MentorAssignmentsPage = import.meta.env.DEV
+  ? lazy(() => import("@/pages/dashboard/mentor/MentorAssignmentsPage"))
+  : null
+
+// ========================================
+// Route Loading
+// ========================================
+
+function RouteLoading() {
   return (
-    <div
-      role="status"
-      className="flex min-h-screen items-center justify-center bg-zinc-950 text-white"
-    >
-      <div className="flex flex-col items-center gap-4">
-        <LoaderCircle
-          size={36}
-          className="animate-spin text-indigo-500"
-        />
-
-        <h2 className="text-lg font-bold tracking-widest">
-          NEXORA
-        </h2>
-
-        <p className="text-sm text-zinc-400">
-          Loading your workspace...
-        </p>
-      </div>
+    <div className="flex min-h-[50vh] items-center justify-center">
+      <p className="text-sm text-muted-foreground">Loading...</p>
     </div>
   )
 }
 
 // ========================================
-// Pending Workspace
+// Production Placeholders
 // ========================================
 
-function WorkspacePending({
-  title,
-  message,
-}: {
-  title: string
-  message: string
-}) {
+function StudentDashboardPlaceholder() {
   return (
-    <div className="flex min-h-100 items-center justify-center p-6">
-      <div className="w-full max-w-lg rounded-2xl border border-zinc-800 bg-zinc-900/50 p-8 text-center">
-        <h1 className="text-xl font-bold text-white">
-          {title}
-        </h1>
+    <div className="p-6">
+      <h1 className="text-2xl font-semibold">Student Dashboard</h1>
+      <p className="mt-2 text-muted-foreground">
+        Student dashboard is being connected to the backend.
+      </p>
+    </div>
+  )
+}
 
-        <p className="mt-3 text-sm leading-relaxed text-zinc-400">
-          {message}
-        </p>
-      </div>
+function MentorDashboardPlaceholder() {
+  return (
+    <div className="p-6">
+      <h1 className="text-2xl font-semibold">Mentor Dashboard</h1>
+      <p className="mt-2 text-muted-foreground">
+        Mentor dashboard is being connected to the backend.
+      </p>
     </div>
   )
 }
@@ -131,11 +140,10 @@ function WorkspacePending({
 // Application Routes
 // ========================================
 
-export default function AppRoutes() {
+export function AppRoutes() {
   return (
-    <Suspense fallback={<PageLoader />}>
+    <Suspense fallback={<RouteLoading />}>
       <Routes>
-
         {/* Public Routes */}
 
         <Route element={<PublicLayout />}>
@@ -149,35 +157,31 @@ export default function AppRoutes() {
           <Route path="/register" element={<RegisterPage />} />
         </Route>
 
-        {/* Protected Routes */}
+        <Route
+          path="/account-status"
+          element={<AccountStatusPage />}
+        />
+
+        <Route
+          path="/unauthorized"
+          element={<UnauthorizedPage />}
+        />
+
+        {/* Protected Application Routes */}
 
         <Route element={<ProtectedRoute />}>
+          <Route element={<DashboardLayout />}>
+            <Route
+              path="/dashboard"
+              element={<DashboardRedirect />}
+            />
 
-          <Route
-            path="/dashboard"
-            element={<DashboardRedirect />}
-          />
+            {/* Admin Production Routes */}
 
-          <Route
-            path="/unauthorized"
-            element={<UnauthorizedPage />}
-          />
-
-          <Route
-            path="/account-status"
-            element={<AccountStatusPage />}
-          />
-
-          {/* Protected Admin Routes */}
-
-          <Route
-            element={<RoleRoute allowedRoles={["ADMIN"]} />}
-          >
-            <Route element={<DashboardLayout />}>
-
+            <Route element={<RoleRoute allowedRoles={["ADMIN"]} />}>
               <Route
                 path="/dashboard/admin"
-                element={<AdminDashboard />}
+                element={<AdminDashboardPage />}
               />
 
               <Route
@@ -210,63 +214,50 @@ export default function AppRoutes() {
                 element={<MentorDetailsPage />}
               />
 
+              <Route
+                path="/dashboard/admin/courses"
+                element={<AdminCoursesPage />}
+              />
+
+              <Route
+                path="/dashboard/admin/courses/:courseId/curriculum"
+                element={<CourseCurriculumPage />}
+              />
             </Route>
-          </Route>
 
-          {/* Protected Student Routes */}
+            {/* Student Production Route */}
 
-          <Route
-            element={<RoleRoute allowedRoles={["STUDENT"]} />}
-          >
-            <Route element={<DashboardLayout />}>
-
+            <Route element={<RoleRoute allowedRoles={["STUDENT"]} />}>
               <Route
                 path="/dashboard/student"
-                element={
-                  <WorkspacePending
-                    title="Student Workspace"
-                    message="Secure student dashboard access requires backend authentication and API integration."
-                  />
-                }
+                element={<StudentDashboardPlaceholder />}
               />
-
             </Route>
-          </Route>
 
-          {/* Protected Mentor Routes */}
+            {/* Mentor Production Route */}
 
-          <Route
-            element={<RoleRoute allowedRoles={["MENTOR"]} />}
-          >
-            <Route element={<DashboardLayout />}>
-
+            <Route element={<RoleRoute allowedRoles={["MENTOR"]} />}>
               <Route
                 path="/dashboard/mentor"
-                element={
-                  <WorkspacePending
-                    title="Mentor Workspace"
-                    message="The mentor dashboard is currently under development."
-                  />
-                }
+                element={<MentorDashboardPlaceholder />}
               />
-
             </Route>
           </Route>
-
         </Route>
 
-        {/* Development Preview Routes */}
+        {/* Development-only Preview Routes */}
 
         {import.meta.env.DEV &&
           DevDashboardLayout &&
-          StudentDashboardPage && (
+          StudentDashboardPage &&
+          MentorDashboardPage &&
+          MentorStudentsPage &&
+          MentorSessionsPage &&
+          MentorAssignmentsPage && (
             <Route element={<DevDashboardLayout />}>
-
-              {/* Admin Preview */}
-
               <Route
                 path="/dev/admin"
-                element={<AdminDashboard />}
+                element={<AdminDashboardPage />}
               />
 
               <Route
@@ -299,32 +290,79 @@ export default function AppRoutes() {
                 element={<MentorDetailsPage />}
               />
 
-              {/* Student Preview */}
+              <Route
+                path="/dev/admin/courses"
+                element={<AdminCoursesPage />}
+              />
+
+              <Route
+                path="/dev/admin/courses/:courseId/curriculum"
+                element={<CourseCurriculumPage />}
+              />
+
+              {/* Legacy Development Routes */}
+
+              <Route
+                path="/dev/cohorts"
+                element={<CohortsPage />}
+              />
+
+              <Route
+                path="/dev/cohorts/:cohortId"
+                element={<CohortDetailsPage />}
+              />
+
+              <Route
+                path="/dev/students"
+                element={<StudentsPage />}
+              />
+
+              <Route
+                path="/dev/students/:studentId"
+                element={<StudentDetailsPage />}
+              />
+
+              <Route
+                path="/dev/mentors"
+                element={<MentorsPage />}
+              />
+
+              <Route
+                path="/dev/mentors/:mentorId"
+                element={<MentorDetailsPage />}
+              />
 
               <Route
                 path="/dev/student"
                 element={<StudentDashboardPage />}
               />
 
-              {/* Mentor Preview Placeholder */}
-
               <Route
                 path="/dev/mentor"
-                element={
-                  <WorkspacePending
-                    title="Mentor Dashboard"
-                    message="The mentor workspace will be implemented in Phase 10, including assigned cohorts, students, sessions, assignments and performance analytics."
-                  />
-                }
+                element={<MentorDashboardPage />}
               />
 
+              <Route
+                path="/dev/mentor/students"
+                element={<MentorStudentsPage />}
+              />
+
+              <Route
+                path="/dev/mentor/sessions"
+                element={<MentorSessionsPage />}
+              />
+
+              <Route
+                path="/dev/mentor/assignments"
+                element={<MentorAssignmentsPage />}
+              />
             </Route>
           )}
 
-        {/* 404 Not Found */}
+        {/* Not Found */}
 
+        <Route path="/404" element={<NotFoundPage />} />
         <Route path="*" element={<NotFoundPage />} />
-
       </Routes>
     </Suspense>
   )

@@ -1,6 +1,9 @@
 
 import { create } from "zustand"
-import { persist, createJSONStorage } from "zustand/middleware"
+import {
+  persist,
+  createJSONStorage,
+} from "zustand/middleware"
 
 import {
   mockStudents,
@@ -23,9 +26,17 @@ import {
   syncEnrollmentCounts,
 } from "@/features/enrollments/services/enrollment.service"
 
+// ========================================
+// Student Result
+// ========================================
+
 export type StudentResult =
   | { success: true; message: string }
   | { success: false; message: string }
+
+// ========================================
+// Student State
+// ========================================
 
 interface StudentState {
   students: Student[]
@@ -69,6 +80,10 @@ interface StudentState {
   resetStudents: () => void
 }
 
+// ========================================
+// Result Helpers
+// ========================================
+
 function success(message: string): StudentResult {
   return { success: true, message }
 }
@@ -77,6 +92,65 @@ function failure(message: string): StudentResult {
   return { success: false, message }
 }
 
+// ========================================
+// Persisted Data Migration
+// ========================================
+
+interface PersistedStudentData {
+  students?: Student[]
+}
+
+function migrateStudentData(
+  persistedState: unknown,
+  version: number
+): PersistedStudentData {
+  const persisted =
+    (persistedState ?? {}) as PersistedStudentData
+
+  if (version < 2) {
+    const mockStudentsById = new Map(
+      mockStudents.map((student) => [
+        student.id,
+        student,
+      ])
+    )
+
+    const migratedStudents = (
+      persisted.students ?? []
+    ).map((student) => {
+      const sourceStudent =
+        mockStudentsById.get(student.id)
+
+      if (!sourceStudent) {
+        return student
+      }
+
+      return {
+        ...sourceStudent,
+        ...student,
+
+        // Preserve existing non-empty assignments.
+        // Restore mock assignments only when empty.
+        cohortIds:
+          student.cohortIds?.length > 0
+            ? student.cohortIds
+            : sourceStudent.cohortIds,
+      }
+    })
+
+    return {
+      ...persisted,
+      students: migratedStudents,
+    }
+  }
+
+  return persisted
+}
+
+// ========================================
+// Student Store
+// ========================================
+
 export const useStudentStore = create<StudentState>()(
   persist(
     (set, get) => ({
@@ -84,7 +158,10 @@ export const useStudentStore = create<StudentState>()(
         ? structuredClone(mockStudents)
         : [],
 
+      // ======================================
       // Add Student
+      // ======================================
+
       addStudent: (data) => {
         if (!import.meta.env.DEV) {
           return failure("Student API is not connected.")
@@ -150,7 +227,10 @@ export const useStudentStore = create<StudentState>()(
         return success("Student added successfully.")
       },
 
+      // ======================================
       // Update Student
+      // ======================================
+
       updateStudent: (id, data) => {
         if (!import.meta.env.DEV) {
           return failure("Student API is not connected.")
@@ -217,7 +297,10 @@ export const useStudentStore = create<StudentState>()(
         return success("Student updated successfully.")
       },
 
+      // ======================================
       // Delete Student
+      // ======================================
+
       deleteStudent: (id) => {
         if (!import.meta.env.DEV) {
           return failure("Student API is not connected.")
@@ -244,7 +327,10 @@ export const useStudentStore = create<StudentState>()(
         return success("Student deleted successfully.")
       },
 
+      // ======================================
       // Update Account Status
+      // ======================================
+
       updateStudentStatus: (id, status) => {
         if (!import.meta.env.DEV) {
           return failure("Student API is not connected.")
@@ -279,7 +365,10 @@ export const useStudentStore = create<StudentState>()(
         )
       },
 
+      // ======================================
       // Approve Student
+      // ======================================
+
       approveStudent: (id) => {
         const student = get().getStudentById(id)
 
@@ -299,7 +388,10 @@ export const useStudentStore = create<StudentState>()(
         )
       },
 
+      // ======================================
       // Suspend Student
+      // ======================================
+
       suspendStudent: (id) => {
         const student = get().getStudentById(id)
 
@@ -319,7 +411,10 @@ export const useStudentStore = create<StudentState>()(
         )
       },
 
+      // ======================================
       // Activate Student
+      // ======================================
+
       activateStudent: (id) => {
         const student = get().getStudentById(id)
 
@@ -342,7 +437,10 @@ export const useStudentStore = create<StudentState>()(
         )
       },
 
+      // ======================================
       // Enroll Student
+      // ======================================
+
       enrollStudent: (studentId, cohortId) => {
         const student =
           get().getStudentById(studentId)
@@ -399,7 +497,10 @@ export const useStudentStore = create<StudentState>()(
         )
       },
 
+      // ======================================
       // Remove Student From Cohort
+      // ======================================
+
       removeStudentFromCohort: (
         studentId,
         cohortId
@@ -455,13 +556,19 @@ export const useStudentStore = create<StudentState>()(
         )
       },
 
+      // ======================================
       // Get Student
+      // ======================================
+
       getStudentById: (id) =>
         get().students.find(
           (student) => student.id === id
         ),
 
+      // ======================================
       // Calculate Statistics
+      // ======================================
+
       getStatistics: () => {
         const students = get().students
 
@@ -506,7 +613,10 @@ export const useStudentStore = create<StudentState>()(
         }
       },
 
+      // ======================================
       // Reset Development Data
+      // ======================================
+
       resetStudents: () => {
         if (!import.meta.env.DEV) return
 
@@ -533,10 +643,16 @@ export const useStudentStore = create<StudentState>()(
       },
     }),
 
+    // ======================================
+    // Zustand Persist Configuration
+    // ======================================
+
     {
       name: "nexora-students-v1",
 
-      version: 1,
+      version: 2,
+
+      migrate: migrateStudentData,
 
       storage: createJSONStorage(
         () => localStorage

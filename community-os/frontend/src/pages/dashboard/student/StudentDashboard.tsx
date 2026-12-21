@@ -291,12 +291,12 @@ export default function StudentDashboard({
             className="min-w-0"
           >
 
-            <PendingAssignments
-              assignments={assignments}
-              cohorts={cohorts}
-              isPreview={isPreview}
-            />
-
+<PendingAssignments
+  assignments={assignments}
+  cohorts={cohorts}
+  studentId={student.id}
+  isPreview={isPreview}
+/>
           </section>
 
         </div>

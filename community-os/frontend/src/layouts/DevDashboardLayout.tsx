@@ -1,3 +1,4 @@
+
 import { useState } from "react"
 
 import {
@@ -115,25 +116,21 @@ export default function DevDashboardLayout() {
   const location = useLocation()
 
   const [collapsed, setCollapsed] = useState(false)
-
   const [mobileOpen, setMobileOpen] = useState(false)
 
   const role = getPreviewRole(location.pathname)
-
   const previewUser = previewUsers[role]
-
-  // Prevent development layout in production
 
   if (!import.meta.env.DEV) {
     return <Navigate to="/" replace />
   }
 
   return (
-    <div className="min-h-screen bg-zinc-950 text-white">
+    <div className="min-h-screen bg-[var(--background)] text-[var(--foreground)]">
 
       <div className="flex min-h-screen">
 
-        {/* Dynamic Sidebar */}
+        {/* Sidebar */}
 
         <Sidebar
           role={role}
@@ -156,7 +153,7 @@ export default function DevDashboardLayout() {
 
           {/* Development Preview Banner */}
 
-          <div className="flex flex-wrap items-center gap-2 border-b border-amber-500/20 bg-amber-500/10 px-4 py-2 text-xs text-amber-400 sm:px-6">
+          <div className="flex flex-wrap items-center gap-2 border-b border-amber-500/20 bg-amber-500/10 px-4 py-2 text-xs text-amber-700 dark:text-amber-400 sm:px-6">
 
             <FlaskConical
               size={15}
@@ -172,13 +169,13 @@ export default function DevDashboardLayout() {
 
           {/* Role Switcher */}
 
-          <div className="border-b border-zinc-800 bg-zinc-950 px-4 py-3 sm:px-6">
+          <div className="border-b border-[var(--border)] bg-[var(--card)] px-4 py-3 sm:px-6">
 
             <div className="flex flex-wrap items-center justify-between gap-3">
 
               <div className="flex flex-wrap items-center gap-2">
 
-                <span className="mr-2 text-xs font-medium text-zinc-500">
+                <span className="mr-2 text-xs font-medium text-[var(--muted-foreground)]">
                   Preview Workspace:
                 </span>
 
@@ -189,26 +186,24 @@ export default function DevDashboardLayout() {
                     onClick={() => setMobileOpen(false)}
                     className={`flex items-center gap-2 rounded-lg border px-3 py-2 text-xs font-medium transition-colors ${
                       role === item.role
-                        ? "border-indigo-500/30 bg-indigo-500/10 text-indigo-400"
-                        : "border-zinc-800 text-zinc-400 hover:bg-zinc-900 hover:text-white"
+                        ? "border-[#8175f2]/40 bg-[#8175f2]/10 text-[#8175f2]"
+                        : "border-[var(--border)] text-[var(--muted-foreground)] hover:bg-[var(--accent)] hover:text-[var(--foreground)]"
                     }`}
                   >
                     <item.icon size={15} />
-
                     {item.label}
                   </NavLink>
                 ))}
 
               </div>
 
-              {/* Return to Landing Page */}
+              {/* Landing Page Link */}
 
               <Link
                 to="/"
-                className="flex items-center gap-2 rounded-lg border border-zinc-800 px-3 py-2 text-xs font-medium text-zinc-400 transition-colors hover:bg-zinc-900 hover:text-white"
+                className="flex items-center gap-2 rounded-lg border border-[var(--border)] px-3 py-2 text-xs font-medium text-[var(--muted-foreground)] transition-colors hover:bg-[var(--accent)] hover:text-[var(--foreground)]"
               >
                 <Home size={15} />
-
                 Landing Page
               </Link>
 
@@ -218,7 +213,7 @@ export default function DevDashboardLayout() {
 
           {/* Main Dashboard Content */}
 
-          <main className="min-h-[calc(100vh-5rem)] bg-zinc-900/30 p-4 sm:p-6 lg:p-8">
+          <main className="min-h-[calc(100vh-5rem)] bg-[var(--background)] p-4 sm:p-6 lg:p-8">
 
             <Outlet />
 

@@ -10,6 +10,10 @@ import type {
 import type {
   Mentor,
 } from "@/features/mentors/types/mentor.types"
+import type {
+  Assignment,
+  AssignmentSubmission,
+} from "@/stores/assignment.store"
 
 import type {
   Achievement,
@@ -49,6 +53,8 @@ interface DashboardInput {
   students: Student[]
   cohorts: Cohort[]
   mentors: Mentor[]
+  assignments: Assignment[]
+  submissions: AssignmentSubmission[]
   isPreview?: boolean
 }
 
@@ -549,14 +555,14 @@ export function getUpcomingSessions(
 // ========================================
 
 export function getStudentAssignments(
+  studentId: string,
   cohorts: Cohort[],
-  includeMockData: boolean
+  includeMockData: boolean,
+  sharedAssignments: Assignment[],
+  submissions: AssignmentSubmission[]
 ): DashboardAssignment[] {
-  if (!includeMockData) {
-    return []
-  }
-
-  const cohortIds = new Set(
+  // Only show assignments for cohorts this student is enrolled in.
+  const eligibleCohortIds = new Set(
     cohorts
       .filter(
         (cohort) =>
@@ -568,33 +574,105 @@ export function getStudentAssignments(
 
   const now = Date.now()
 
-  return mockDashboardAssignments
-    .filter((assignment) =>
-      cohortIds.has(assignment.cohortId)
-    )
-    .map((assignment) => {
-      const isOverdue =
-        new Date(
-          assignment.dueDate
-        ).getTime() < now &&
-        (
-          assignment.status === "PENDING" ||
-          assignment.status === "IN_PROGRESS"
+  // Published assignments from the shared mentor assignment store.
+  const sharedStudentAssignments: DashboardAssignment[] =
+    sharedAssignments
+      .filter(
+        (assignment) =>
+          assignment.publicationStatus === "PUBLISHED" &&
+          eligibleCohortIds.has(assignment.cohortId)
+      )
+      .map((assignment) => {
+        const submission = submissions.find(
+          (item) =>
+            item.assignmentId === assignment.id &&
+            item.studentId === studentId
         )
 
-      return {
-        ...assignment,
+        let status: DashboardAssignment["status"] = "PENDING"
 
-        status: isOverdue
-          ? "OVERDUE" as const
-          : assignment.status,
-      }
-    })
-    .sort(
-      (first, second) =>
-        new Date(first.dueDate).getTime() -
-        new Date(second.dueDate).getTime()
+        if (submission) {
+          switch (submission.status) {
+            case "IN_PROGRESS":
+            case "REVISION_REQUESTED":
+              status = "IN_PROGRESS"
+              break
+            case "SUBMITTED":
+            case "UNDER_REVIEW":
+              status = "SUBMITTED"
+              break
+            case "REVIEWED":
+              status = "REVIEWED"
+              break
+            default:
+              status = "PENDING"
+          }
+        }
+
+        const dueTime = new Date(assignment.dueDate).getTime()
+        const isOverdue =
+          Number.isFinite(dueTime) &&
+          dueTime < now &&
+          (status === "PENDING" || status === "IN_PROGRESS")
+
+        return {
+          id: assignment.id,
+          cohortId: assignment.cohortId,
+          title: assignment.title,
+          description: assignment.description,
+          difficulty: assignment.difficulty,
+          status: isOverdue ? "OVERDUE" : status,
+          dueDate: assignment.dueDate,
+          maxPoints: assignment.maxPoints,
+          ...(submission?.earnedPoints !== undefined
+            ? { earnedPoints: submission.earnedPoints }
+            : {}),
+          ...(submission?.submittedAt
+            ? { submittedAt: submission.submittedAt }
+            : {}),
+        }
+      })
+
+  // Preserve original preview fixtures, without duplicate title/cohort pairs.
+  const sharedAssignmentKeys = new Set(
+    sharedStudentAssignments.map(
+      (assignment) =>
+        `${assignment.cohortId}::${assignment.title.trim().toLowerCase()}`
     )
+  )
+
+  const legacyMockAssignments: DashboardAssignment[] =
+    includeMockData
+      ? mockDashboardAssignments
+          .filter(
+            (assignment) =>
+              eligibleCohortIds.has(assignment.cohortId) &&
+              !sharedAssignmentKeys.has(
+                `${assignment.cohortId}::${assignment.title.trim().toLowerCase()}`
+              )
+          )
+          .map((assignment) => {
+            const dueTime = new Date(assignment.dueDate).getTime()
+            const isOverdue =
+              Number.isFinite(dueTime) &&
+              dueTime < now &&
+              (assignment.status === "PENDING" ||
+                assignment.status === "IN_PROGRESS")
+
+            return {
+              ...assignment,
+              status: isOverdue
+                ? "OVERDUE" as const
+                : assignment.status,
+            }
+          })
+      : []
+
+  return [...sharedStudentAssignments, ...legacyMockAssignments].sort(
+    (first, second) =>
+      new Date(first.dueDate).getTime() -
+      new Date(second.dueDate).getTime()
+  )
 }
 
 export function getPendingAssignments(
@@ -903,6 +981,8 @@ export function buildStudentDashboard({
   students,
   cohorts,
   mentors,
+  assignments: sharedAssignments,
+  submissions,
   isPreview = false,
 }: DashboardInput): StudentDashboardData {
   // Local stores are development fixtures.
@@ -974,8 +1054,11 @@ export function buildStudentDashboard({
 
   const assignments =
     getStudentAssignments(
+      student.id,
       enrolledCohorts,
-      includeMockData
+      includeMockData,
+      sharedAssignments,
+      submissions
     )
 
   const recentActivity =

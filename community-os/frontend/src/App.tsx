@@ -1,11 +1,10 @@
 
 import { useEffect } from "react"
 
-import AppRoutes from "@/routes/AppRoutes"
+import { AppRoutes } from "@/routes/AppRoutes"
+import { ThemeProvider } from "@/components/theme/ThemeProvider"
 
-import {
-  initializeMentorCohortSync,
-} from "@/integrations/mentor-cohort.sync"
+import { initializeMentorCohortSync } from "@/integrations/mentor-cohort.sync"
 
 export default function App() {
   useEffect(() => {
@@ -13,11 +12,14 @@ export default function App() {
       return
     }
 
-    const cleanup =
-      initializeMentorCohortSync()
+    const cleanup = initializeMentorCohortSync()
 
     return cleanup
   }, [])
 
-  return <AppRoutes />
+  return (
+    <ThemeProvider>
+      <AppRoutes />
+    </ThemeProvider>
+  )
 }

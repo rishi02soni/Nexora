@@ -1,87 +1,255 @@
 
 import {
-  Menu,
   Bell,
   ChevronDown,
+  Menu,
+  UserRound,
 } from "lucide-react"
+
+import ThemeToggle from "@/components/theme/ThemeToggle"
 
 import type { User } from "@/features/auth/types/auth.types"
 
+// ========================================
+// Dashboard Header Props
+// ========================================
+
 interface DashboardHeaderProps {
-  user: User
-  onMenuClick: () => void
+  user?: User
+  onMenuClick?: () => void
 }
+
+// ========================================
+// Helper: Generate User Initials
+// ========================================
+
+function getUserInitials(name: string): string {
+  const parts = name
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean)
+
+  return parts
+    .slice(0, 2)
+    .map((part) => part.charAt(0).toUpperCase())
+    .join("")
+}
+
+// ========================================
+// Helper: Format User Role
+// ========================================
+
+function formatUserRole(role: string): string {
+  return role
+    .toLowerCase()
+    .replace(/_/g, " ")
+    .replace(/\b\w/g, (character) =>
+      character.toUpperCase()
+    )
+}
+
+// ========================================
+// Dashboard Header
+// ========================================
 
 export default function DashboardHeader({
   user,
   onMenuClick,
 }: DashboardHeaderProps) {
-  const initials = user.fullName
-    .trim()
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((name) => name.charAt(0))
-    .join("")
-    .toUpperCase()
+  const userName = user?.fullName?.trim() || "NEXORA User"
+
+  const userRole = user?.role || "Workspace"
+
+  const initials = getUserInitials(userName)
 
   return (
-    <header className="sticky top-0 z-30 flex h-20 items-center justify-between gap-4 border-b border-zinc-800 bg-zinc-950/95 px-4 backdrop-blur-xl sm:px-6">
+    <header
+      className="
+        sticky top-0 z-40
+        flex h-16 w-full
+        items-center justify-between
+        gap-3
+        border-b border-[var(--border)]
+        bg-[var(--background)]
+        px-4 sm:px-6 lg:px-8
+      "
+    >
+      {/* LEFT SECTION */}
 
-      {/* Left Section */}
-      <div className="flex items-center gap-4">
-        <button
-          type="button"
-          aria-label="Open navigation"
-          onClick={onMenuClick}
-          className="text-zinc-400 hover:text-white lg:hidden"
-        >
-          <Menu size={24} />
-        </button>
+      <div className="flex min-w-0 items-center gap-3">
 
-        <div>
-          <h2 className="text-sm font-semibold text-white sm:text-lg">
-            Welcome, {user.fullName.split(" ")[0]}
-          </h2>
+        {/* Mobile Navigation Button */}
 
-          <p className="hidden text-xs text-zinc-500 sm:block">
+        {onMenuClick && (
+          <button
+            type="button"
+            onClick={onMenuClick}
+            aria-label="Open navigation menu"
+            className="
+              flex size-9 shrink-0
+              items-center justify-center
+              rounded-lg
+              text-[var(--muted-foreground)]
+              transition-colors
+              hover:bg-[var(--accent)]
+              hover:text-[var(--foreground)]
+              focus-visible:outline-none
+              focus-visible:ring-2
+              focus-visible:ring-violet-500
+              lg:hidden
+            "
+          >
+            <Menu size={21} />
+          </button>
+        )}
+
+        {/* Page Heading */}
+
+        <div className="min-w-0">
+
+          <h1
+            className="
+              truncate
+              text-base font-semibold
+              tracking-tight
+              text-[var(--foreground)]
+              sm:text-lg
+            "
+          >
+            Welcome, {userName}
+          </h1>
+
+          <p
+            className="
+              hidden
+              text-xs
+              text-[var(--muted-foreground)]
+              sm:block
+            "
+          >
             Your NEXORA workspace
           </p>
+
         </div>
+
       </div>
 
-      {/* Right Section */}
-      <div className="flex items-center gap-4">
+      {/* RIGHT SECTION */}
 
-        <div
-          title="Notifications — coming soon"
-          className="text-zinc-500"
+      <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+
+        {/* Theme Toggle */}
+
+        <ThemeToggle />
+
+        {/* Notifications */}
+
+        <button
+          type="button"
+          aria-label="Notifications"
+          className="
+            relative
+            flex size-10 shrink-0
+            items-center justify-center
+            rounded-xl
+            border border-[var(--border)]
+            text-[var(--muted-foreground)]
+            transition-colors
+            hover:bg-[var(--accent)]
+            hover:text-[var(--foreground)]
+            focus-visible:outline-none
+            focus-visible:ring-2
+            focus-visible:ring-violet-500
+          "
         >
-          <Bell size={21} />
-        </div>
+          <Bell size={19} />
 
-        <div className="h-8 w-px bg-zinc-800" />
+          {/* Notification Indicator */}
 
-        <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-indigo-500/30 bg-indigo-500/15 text-sm font-bold text-indigo-400">
-            {initials || "U"}
+          <span
+            aria-hidden="true"
+            className="
+              absolute right-2 top-2
+              size-2 rounded-full
+              bg-violet-500
+              ring-2 ring-[var(--background)]
+            "
+          />
+
+        </button>
+
+        {/* User Profile */}
+
+        <button
+          type="button"
+          aria-label={`Current user: ${userName}`}
+          className="
+            flex min-w-0
+            items-center gap-2
+            rounded-xl p-1.5
+            transition-colors
+            hover:bg-[var(--accent)]
+            focus-visible:outline-none
+            focus-visible:ring-2
+            focus-visible:ring-violet-500
+          "
+        >
+
+          {/* Avatar */}
+
+          <div
+            className="
+              flex size-9 shrink-0
+              items-center justify-center
+              rounded-full
+              bg-[#5145c5]
+              text-sm font-semibold
+              text-white
+            "
+          >
+            {initials || <UserRound size={18} />}
           </div>
 
-          <div className="hidden text-left sm:block">
-            <p className="text-sm font-medium text-white">
-              {user.fullName}
+          {/* User Information */}
+
+          <div className="hidden min-w-0 text-left sm:block">
+
+            <p
+              className="
+                max-w-36 truncate
+                text-sm font-semibold
+                text-[var(--foreground)]
+              "
+            >
+              {userName}
             </p>
 
-            <p className="text-xs capitalize text-zinc-500">
-              {user.role.toLowerCase()}
+            <p
+              className="
+                text-xs
+                text-[var(--muted-foreground)]
+              "
+            >
+              {formatUserRole(userRole)}
             </p>
+
           </div>
+
+          {/* Dropdown Indicator */}
 
           <ChevronDown
-            size={16}
-            className="hidden text-zinc-500 sm:block"
+            size={15}
+            className="
+              hidden shrink-0
+              text-[var(--muted-foreground)]
+              sm:block
+            "
           />
-        </div>
+
+        </button>
+
       </div>
+
     </header>
   )
 }

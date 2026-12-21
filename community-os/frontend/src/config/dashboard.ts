@@ -40,6 +40,13 @@ export const dashboardNavigation: Record<
     {
       title: "WORKSPACE",
       items: [
+
+        {
+          title: "Courses",
+          href: "/dashboard/admin/courses",
+          icon: BookOpen,
+        },
+
         {
           title: "Overview",
           href: "/dashboard/admin",

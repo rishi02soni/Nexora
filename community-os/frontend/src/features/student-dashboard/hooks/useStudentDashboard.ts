@@ -1,6 +1,8 @@
+
 import { useStudentStore } from "@/stores/student.store"
 import { useCohortStore } from "@/stores/cohort.store"
 import { useMentorStore } from "@/stores/mentor.store"
+import { useAssignmentStore } from "@/stores/assignment.store"
 
 import type { StudentDashboardData } from "../types/dashboard.types"
 
@@ -8,25 +10,15 @@ import { buildStudentDashboard } from "../services/dashboard.service"
 
 import { PREVIEW_STUDENT_ID } from "../data/dashboard.mock"
 
-// ========================================
-// Hook Result
-// ========================================
-
 interface UseStudentDashboardResult {
   data: StudentDashboardData | null
   error: string | null
   isPreview: boolean
 }
 
-// ========================================
-// Student Dashboard Hook
-// ========================================
-
 export function useStudentDashboard(
   studentId: string = PREVIEW_STUDENT_ID
 ): UseStudentDashboardResult {
-
-  // Reactive Store Subscriptions
 
   const students = useStudentStore(
     (state) => state.students
@@ -40,7 +32,13 @@ export function useStudentDashboard(
     (state) => state.mentors
   )
 
-  // Development Preview Protection
+  const assignments = useAssignmentStore(
+    (state) => state.assignments
+  )
+
+  const submissions = useAssignmentStore(
+    (state) => state.submissions
+  )
 
   if (!import.meta.env.DEV) {
     return {
@@ -50,8 +48,6 @@ export function useStudentDashboard(
       isPreview: false,
     }
   }
-
-  // Find Selected Student
 
   const student = students.find(
     (item) => item.id === studentId
@@ -65,8 +61,6 @@ export function useStudentDashboard(
     }
   }
 
-  // Account Status Validation
-
   if (student.status !== "ACTIVE") {
     return {
       data: null,
@@ -76,14 +70,14 @@ export function useStudentDashboard(
     }
   }
 
-  // Build Centralized Dashboard Data
-
   try {
     const data = buildStudentDashboard({
       student,
       students,
       cohorts,
       mentors,
+      assignments,
+      submissions,
       isPreview: true,
     })
 
