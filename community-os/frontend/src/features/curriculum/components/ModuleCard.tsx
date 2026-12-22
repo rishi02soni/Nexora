@@ -7,6 +7,7 @@ import {
   ChevronDown,
   ChevronUp,
   Layers3,
+  Plus,
 } from "lucide-react"
 
 import type { CourseModule, Lesson } from "../types/curriculum.types"
@@ -26,6 +27,9 @@ interface ModuleCardProps {
   onToggleExpand: (moduleId: string) => void
   onEditLesson: (lesson: Lesson) => void
   onDeleteLesson: (lessonId: string) => void
+  onAddLesson: (moduleId: string) => void
+  onToggleLessonStatus: (lesson: Lesson) => void
+  onToggleModuleStatus: (module: CourseModule) => void
   isExpanded: boolean
 }
 
@@ -36,6 +40,9 @@ export default function ModuleCard({
   onToggleExpand,
   onEditLesson,
   onDeleteLesson,
+  onAddLesson,
+  onToggleLessonStatus,
+  onToggleModuleStatus,
   isExpanded,
 }: ModuleCardProps) {
   const publishedLessons = getPublishedLessonCount(module)
@@ -88,12 +95,33 @@ export default function ModuleCard({
           </div>
         </div>
 
-        <div className="flex shrink-0 items-center gap-2">
+        <div className="flex shrink-0 flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => onToggleModuleStatus(module)}
+            disabled={
+              module.status === "ARCHIVED" ||
+              module.lessons.length === 0 ||
+              module.lessons.some(
+                (lesson) => lesson.status !== "PUBLISHED"
+              )
+            }
+            title={
+              module.status === "PUBLISHED"
+                ? "Unpublish module"
+                : "Publish module (all lessons must be published)"
+            }
+            className="rounded-lg border border-emerald-500/20 bg-emerald-500/10 px-3 py-2 text-xs font-medium text-emerald-400 transition hover:bg-emerald-500/20 disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            {module.status === "PUBLISHED" ? "Unpublish" : "Publish"}
+          </button>
+
           <button
             type="button"
             onClick={() => onEdit(module)}
+            disabled={module.status === "ARCHIVED"}
             title="Edit module"
-            className="rounded-lg border border-white/10 p-2 text-slate-400 transition hover:bg-white/5 hover:text-white"
+            className="rounded-lg border border-white/10 p-2 text-slate-400 transition hover:bg-white/5 hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
           >
             <Pencil className="h-4 w-4" />
           </button>
@@ -124,8 +152,24 @@ export default function ModuleCard({
 
       {isExpanded && (
         <div className="border-t border-white/10 bg-[#0B1220] p-5">
+          <div className="mb-4 flex items-center justify-between gap-3">
+            <h4 className="text-sm font-semibold text-slate-300">
+              Module Lessons
+            </h4>
+
+            <button
+              type="button"
+              onClick={() => onAddLesson(module.id)}
+              disabled={module.status === "ARCHIVED"}
+              className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-3 py-2 text-xs font-semibold text-white transition hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              <Plus className="h-4 w-4" />
+              Add Lesson
+            </button>
+          </div>
+
           {module.lessons.length === 0 ? (
-            <p className="text-sm text-slate-500">
+            <p className="py-3 text-sm text-slate-500">
               No lessons added to this module yet.
             </p>
           ) : (
@@ -139,6 +183,7 @@ export default function ModuleCard({
                     lesson={lesson}
                     onEdit={onEditLesson}
                     onDelete={onDeleteLesson}
+                    onToggleStatus={onToggleLessonStatus}
                   />
                 ))}
             </div>

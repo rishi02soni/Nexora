@@ -67,12 +67,22 @@ export default function ResourceManager({
       return
     }
 
-    const parsedUrl = new URL(result.url)
+let parsedUrl: URL
 
-    if (!["http:", "https:"].includes(parsedUrl.protocol)) {
-      setError("Only HTTP and HTTPS URLs are allowed.")
-      return
-    }
+try {
+  parsedUrl = new URL(result.url)
+} catch {
+  setError("Please enter a valid URL.")
+  return
+}
+
+if (
+  !["http:", "https:"].includes(parsedUrl.protocol) ||
+  !parsedUrl.hostname
+) {
+  setError("Only valid HTTP and HTTPS URLs are allowed.")
+  return
+}
 
     onAdd(result)
     resetForm()

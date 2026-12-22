@@ -5,21 +5,30 @@ import { zodResolver } from "@hookform/resolvers/zod"
 
 import {
   createLessonSchema,
-
   type CurriculumLessonFormData,
+  type CurriculumResourceFormData,
 } from "../schemas/curriculum.schema"
 
 import type { Lesson } from "../types/curriculum.types"
+import ResourceManager from "./ResourceManager"
 
 interface LessonFormProps {
   moduleId: string
   lesson?: Lesson | null
   onSubmit: (data: CurriculumLessonFormData) => void
   onCancel: () => void
+  onAddResource: (
+    lessonId: string,
+    resource: CurriculumResourceFormData,
+  ) => void
+  onRemoveResource: (
+    lessonId: string,
+    resourceId: string,
+  ) => void
 }
 
 const defaultValues = (
-  moduleId: string
+  moduleId: string,
 ): CurriculumLessonFormData => ({
   moduleId,
   title: "",
@@ -38,6 +47,8 @@ export default function LessonForm({
   lesson,
   onSubmit,
   onCancel,
+  onAddResource,
+  onRemoveResource,
 }: LessonFormProps) {
   const isEditing = Boolean(lesson)
 
@@ -48,9 +59,7 @@ export default function LessonForm({
     watch,
     formState: { errors, isSubmitting },
   } = useForm<CurriculumLessonFormData>({
-    resolver: zodResolver(
-      isEditing ? createLessonSchema : createLessonSchema
-    ),
+    resolver: zodResolver(createLessonSchema),
     defaultValues: defaultValues(moduleId),
   })
 
@@ -89,10 +98,7 @@ export default function LessonForm({
   }
 
   return (
-    <form
-      onSubmit={handleSubmit(submitForm)}
-      className="space-y-5"
-    >
+    <form onSubmit={handleSubmit(submitForm)} className="space-y-5">
       <div>
         <label className={labelClass}>Lesson Title *</label>
         <input
@@ -156,9 +162,7 @@ export default function LessonForm({
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div>
-          <label className={labelClass}>
-            Duration (Minutes) *
-          </label>
+          <label className={labelClass}>Duration (Minutes) *</label>
           <input
             type="number"
             min={1}
@@ -197,9 +201,7 @@ export default function LessonForm({
         selectedType === "EXTERNAL_LINK") && (
         <div>
           <label className={labelClass}>
-            {selectedType === "VIDEO"
-              ? "Video URL *"
-              : "External URL *"}
+            {selectedType === "VIDEO" ? "Video URL *" : "External URL *"}
           </label>
           <input
             {...register("videoUrl")}
@@ -217,9 +219,7 @@ export default function LessonForm({
       {(selectedType === "ARTICLE" ||
         selectedType === "DOCUMENT") && (
         <div>
-          <label className={labelClass}>
-            Lesson Content *
-          </label>
+          <label className={labelClass}>Lesson Content *</label>
           <textarea
             {...register("content")}
             rows={7}
@@ -252,6 +252,25 @@ export default function LessonForm({
           </div>
         </label>
       </div>
+
+      {lesson && (
+        <div className="border-t border-white/10 pt-5">
+          <ResourceManager
+            resources={lesson.resources ?? []}
+            onAdd={(resource) => onAddResource(lesson.id, resource)}
+            onRemove={(resourceId) =>
+              onRemoveResource(lesson.id, resourceId)
+            }
+          />
+        </div>
+      )}
+
+      {!lesson && (
+        <p className="rounded-lg border border-blue-500/20 bg-blue-500/5 p-3 text-xs text-blue-300">
+          Save this lesson first. You can attach learning resources when
+          editing it.
+        </p>
+      )}
 
       <div className="flex justify-end gap-3 border-t border-white/10 pt-4">
         <button

@@ -1,5 +1,5 @@
 
-import { useMemo, useState } from "react"
+import { useMemo, useState } from "react";
 
 import {
   ClipboardList,
@@ -12,193 +12,247 @@ import {
   X,
   Send,
   Save,
-  Link2,
   ExternalLink,
-} from "lucide-react"
+  Code2,
+} from "lucide-react";
 
-import type { Cohort } from "@/features/cohorts/types/cohort.types"
+import type { Cohort } from "@/features/cohorts/types/cohort.types";
 
 import type {
-  DashboardAssignment,
-  AssignmentDifficulty,
-  AssignmentStatus,
-} from "../types/dashboard.types"
+  Assignment,
+  AssignmentSubmission,
+} from "@/services/assignment.store";
 
-import type { AssignmentSubmission } from "@/stores/assignment.store"
+import { useAssignmentStore } from "@/services/assignment.store";
 
-import { formatDashboardDate } from "../services/dashboard.service"
+import { formatDashboardDate } from "../services/dashboard.service";
 
-import { useAssignmentStore } from "@/stores/assignment.store"
+// ========================================
+// Component Props
+// ========================================
 
 interface PendingAssignmentsProps {
-  assignments: DashboardAssignment[]
-  cohorts: Cohort[]
-  studentId: string
-  isPreview?: boolean
+  cohorts: Cohort[];
+  studentId: string;
+  isPreview?: boolean;
 }
 
-type AssignmentWithSubmission = DashboardAssignment & {
-  submission?: AssignmentSubmission
-}
+type AssignmentWithSubmission = Assignment & {
+  submission?: AssignmentSubmission;
+  studentStatus:
+    | "PENDING"
+    | "IN_PROGRESS"
+    | "SUBMITTED"
+    | "UNDER_REVIEW"
+    | "REVIEWED"
+    | "REVISION_REQUESTED"
+    | "OVERDUE";
+};
 
-const difficultyStyles: Record<AssignmentDifficulty, string> = {
+// ========================================
+// Styles
+// ========================================
+
+const difficultyStyles = {
   EASY: "bg-emerald-500/10 text-emerald-400",
   MEDIUM: "bg-amber-500/10 text-amber-400",
   HARD: "bg-red-500/10 text-red-400",
-}
+};
 
-const statusConfig: Record<
-  AssignmentStatus,
-  { label: string; style: string }
-> = {
-  PENDING: {
-    label: "Pending",
-    style: "bg-zinc-800 text-zinc-400",
-  },
-  IN_PROGRESS: {
-    label: "In Progress",
-    style: "bg-sky-500/10 text-sky-400",
-  },
-  SUBMITTED: {
-    label: "Submitted",
-    style: "bg-violet-500/10 text-violet-400",
-  },
-  REVIEWED: {
-    label: "Reviewed",
-    style: "bg-emerald-500/10 text-emerald-400",
-  },
-  OVERDUE: {
-    label: "Overdue",
-    style: "bg-red-500/10 text-red-400",
-  },
-}
+const statusStyles: Record<string, string> = {
+  PENDING: "bg-zinc-800 text-zinc-400",
+  IN_PROGRESS: "bg-sky-500/10 text-sky-400",
+  SUBMITTED: "bg-violet-500/10 text-violet-400",
+  UNDER_REVIEW: "bg-amber-500/10 text-amber-400",
+  REVIEWED: "bg-emerald-500/10 text-emerald-400",
+  REVISION_REQUESTED: "bg-orange-500/10 text-orange-400",
+  OVERDUE: "bg-red-500/10 text-red-400",
+};
 
-function getDeadlineLabel(dueDate: string): string {
-  const deadline = new Date(dueDate).getTime()
+const statusLabels: Record<string, string> = {
+  PENDING: "Pending",
+  IN_PROGRESS: "In Progress",
+  SUBMITTED: "Submitted",
+  UNDER_REVIEW: "Under Review",
+  REVIEWED: "Reviewed",
+  REVISION_REQUESTED: "Revision Requested",
+  OVERDUE: "Overdue",
+};
+
+// ========================================
+// Helpers
+// ========================================
+
+function getDeadlineLabel(dueDate: string) {
+  const deadline = new Date(dueDate).getTime();
 
   if (!Number.isFinite(deadline)) {
-    return "Deadline unavailable"
+    return "Deadline unavailable";
   }
 
-  const difference = deadline - Date.now()
-  const hours = Math.ceil(Math.abs(difference) / 3_600_000)
+  const difference = deadline - Date.now();
+  const hours = Math.ceil(Math.abs(difference) / 3600000);
 
   if (difference < 0) {
     return hours < 24
       ? `${hours}h overdue`
-      : `${Math.floor(hours / 24)}d overdue`
+      : `${Math.floor(hours / 24)}d overdue`;
   }
 
   return hours < 24
     ? `${hours}h remaining`
-    : `${Math.ceil(hours / 24)}d remaining`
+    : `${Math.ceil(hours / 24)}d remaining`;
 }
 
+function isValidUrl(value: string) {
+  if (!value.trim()) return true;
+
+  try {
+    const url = new URL(value);
+
+    return (
+      url.protocol === "http:" ||
+      url.protocol === "https:"
+    );
+  } catch {
+    return false;
+  }
+}
+
+// ========================================
+// Pending Assignments
+// ========================================
+
 export default function PendingAssignments({
-  assignments,
   cohorts,
   studentId,
   isPreview = false,
 }: PendingAssignmentsProps) {
-  const submissions = useAssignmentStore((state) => state.submissions)
+  // ========================================
+  // Shared Assignment Store
+  // ========================================
+
+  const assignments = useAssignmentStore(
+    (state) => state.assignments
+  );
+
+  const submissions = useAssignmentStore(
+    (state) => state.submissions
+  );
 
   const saveSubmissionDraft = useAssignmentStore(
     (state) => state.saveSubmissionDraft
-  )
+  );
 
   const submitAssignment = useAssignmentStore(
     (state) => state.submitAssignment
-  )
+  );
+
+  // ========================================
+  // Local State
+  // ========================================
 
   const [selectedAssignment, setSelectedAssignment] =
-    useState<AssignmentWithSubmission | null>(null)
+    useState<AssignmentWithSubmission | null>(null);
 
-  const [githubUrl, setGithubUrl] = useState("")
-  const [liveProjectUrl, setLiveProjectUrl] = useState("")
-  const [explanation, setExplanation] = useState("")
-  const [feedbackMessage, setFeedbackMessage] = useState("")
-  const [errorMessage, setErrorMessage] = useState("")
-  const [isSaving, setIsSaving] = useState(false)
+  const [githubUrl, setGithubUrl] = useState("");
+  const [liveProjectUrl, setLiveProjectUrl] = useState("");
+  const [explanation, setExplanation] = useState("");
 
-  const visibleAssignments = useMemo<AssignmentWithSubmission[]>(() => {
-    return assignments
+  const [errorMessage, setErrorMessage] = useState("");
+  const [feedbackMessage, setFeedbackMessage] = useState("");
+  const [isSaving, setIsSaving] = useState(false);
+
+  // ========================================
+  // Student Cohort IDs
+  // ========================================
+
+  const studentCohortIds = useMemo(
+    () => new Set(cohorts.map((cohort) => cohort.id)),
+    [cohorts]
+  );
+
+  // ========================================
+  // Published Assignments
+  // ========================================
+
+  const visibleAssignments = useMemo<
+    AssignmentWithSubmission[]
+  >(() => {
+    const publishedAssignments = assignments.filter(
+      (assignment) =>
+        assignment.publicationStatus === "PUBLISHED" &&
+        studentCohortIds.has(assignment.cohortId)
+    );
+
+    return publishedAssignments
       .map((assignment) => {
         const submission = submissions.find(
           (item) =>
             item.assignmentId === assignment.id &&
             item.studentId === studentId
-        )
+        );
 
-        let status: AssignmentStatus = assignment.status
+        let studentStatus: AssignmentWithSubmission["studentStatus"] =
+          "PENDING";
 
         if (submission) {
-          if (submission.status === "REVIEWED") {
-            status = "REVIEWED"
-          } else if (
-            submission.status === "SUBMITTED" ||
-            submission.status === "UNDER_REVIEW"
-          ) {
-            status = "SUBMITTED"
-          } else if (
-            submission.status === "IN_PROGRESS" ||
-            submission.status === "REVISION_REQUESTED"
-          ) {
-            status = "IN_PROGRESS"
-          }
-        }
-
-        if (
-          !submission &&
-          status !== "SUBMITTED" &&
-          status !== "REVIEWED" &&
+          studentStatus = submission.status;
+        } else if (
           new Date(assignment.dueDate).getTime() < Date.now()
         ) {
-          status = "OVERDUE"
+          studentStatus = "OVERDUE";
         }
 
         return {
           ...assignment,
-          status,
           submission,
-        }
+          studentStatus,
+        };
       })
-      .sort((a, b) => {
-        const aPending =
-          a.status === "PENDING" ||
-          a.status === "IN_PROGRESS" ||
-          a.status === "OVERDUE"
+      .sort((first, second) => {
+        const firstReviewed =
+          first.studentStatus === "REVIEWED";
 
-        const bPending =
-          b.status === "PENDING" ||
-          b.status === "IN_PROGRESS" ||
-          b.status === "OVERDUE"
+        const secondReviewed =
+          second.studentStatus === "REVIEWED";
 
-        if (aPending !== bPending) {
-          return aPending ? -1 : 1
+        if (firstReviewed !== secondReviewed) {
+          return firstReviewed ? 1 : -1;
         }
 
         return (
-          new Date(a.dueDate).getTime() -
-          new Date(b.dueDate).getTime()
-        )
-      })
-  }, [assignments, submissions, studentId])
+          new Date(first.dueDate).getTime() -
+          new Date(second.dueDate).getTime()
+        );
+      });
+  }, [
+    assignments,
+    submissions,
+    studentId,
+    studentCohortIds,
+  ]);
+
+  // ========================================
+  // Statistics
+  // ========================================
 
   const pendingCount = visibleAssignments.filter(
     (item) =>
-      item.status === "PENDING" ||
-      item.status === "IN_PROGRESS"
-  ).length
+      item.studentStatus === "PENDING" ||
+      item.studentStatus === "IN_PROGRESS"
+  ).length;
 
   const overdueCount = visibleAssignments.filter(
-    (item) => item.status === "OVERDUE"
-  ).length
+    (item) => item.studentStatus === "OVERDUE"
+  ).length;
 
   const submittedCount = visibleAssignments.filter(
     (item) =>
-      item.status === "SUBMITTED" ||
-      item.status === "REVIEWED"
-  ).length
+      item.studentStatus === "SUBMITTED" ||
+      item.studentStatus === "UNDER_REVIEW" ||
+      item.studentStatus === "REVIEWED"
+  ).length;
 
   const statistics = [
     {
@@ -219,71 +273,85 @@ export default function PendingAssignments({
       icon: CheckCircle2,
       color: "text-emerald-400",
     },
-  ]
+  ];
+
+  // ========================================
+  // Open Assignment
+  // ========================================
 
   function openAssignment(assignment: AssignmentWithSubmission) {
     const submission = submissions.find(
       (item) =>
         item.assignmentId === assignment.id &&
         item.studentId === studentId
-    )
+    );
 
     setSelectedAssignment({
       ...assignment,
       submission,
-    })
+    });
 
-    setGithubUrl(submission?.githubUrl ?? "")
-    setLiveProjectUrl(submission?.liveProjectUrl ?? "")
-    setExplanation(submission?.explanation ?? "")
-    setFeedbackMessage("")
-    setErrorMessage("")
+    setGithubUrl(submission?.githubUrl ?? "");
+    setLiveProjectUrl(submission?.liveProjectUrl ?? "");
+    setExplanation(submission?.explanation ?? "");
+
+    setErrorMessage("");
+    setFeedbackMessage("");
   }
 
   function closeAssignment() {
-    setSelectedAssignment(null)
-    setFeedbackMessage("")
-    setErrorMessage("")
+    setSelectedAssignment(null);
+    setErrorMessage("");
+    setFeedbackMessage("");
   }
+
+  // ========================================
+  // Submission Validation
+  // ========================================
 
   function validateSubmission() {
     if (!githubUrl.trim() && !liveProjectUrl.trim()) {
       setErrorMessage(
         "Please provide a GitHub repository URL or live project URL."
-      )
-      return false
+      );
+
+      return false;
     }
 
-    const validUrl = (value: string) => {
-      if (!value.trim()) return true
-
-      try {
-        const url = new URL(value)
-        return (
-          url.protocol === "http:" ||
-          url.protocol === "https:"
-        )
-      } catch {
-        return false
-      }
-    }
-
-    if (!validUrl(githubUrl) || !validUrl(liveProjectUrl)) {
+    if (
+      !isValidUrl(githubUrl) ||
+      !isValidUrl(liveProjectUrl)
+    ) {
       setErrorMessage(
-        "Please enter valid URLs beginning with https:// or http://."
-      )
-      return false
+        "Enter valid URLs beginning with https:// or http://."
+      );
+
+      return false;
     }
 
-    return true
+    return true;
   }
 
-  function handleSaveDraft() {
-    if (!selectedAssignment) return
+  // ========================================
+  // Save Draft
+  // ========================================
 
-    setIsSaving(true)
-    setErrorMessage("")
-    setFeedbackMessage("")
+  function handleSaveDraft() {
+    if (!selectedAssignment) return;
+
+    if (
+      selectedAssignment.submission?.status === "REVIEWED"
+    ) {
+      setErrorMessage(
+        "This assignment has already been reviewed."
+      );
+
+      return;
+    }
+
+    setIsSaving(true);
+    setErrorMessage("");
+    setFeedbackMessage("");
 
     try {
       saveSubmissionDraft({
@@ -292,23 +360,40 @@ export default function PendingAssignments({
         githubUrl: githubUrl.trim(),
         liveProjectUrl: liveProjectUrl.trim(),
         explanation: explanation.trim(),
-      })
+      });
 
-      setFeedbackMessage("Draft saved successfully.")
+      setFeedbackMessage("Draft saved successfully.");
     } catch {
-      setErrorMessage("Unable to save your draft. Please try again.")
+      setErrorMessage(
+        "Unable to save your draft. Please try again."
+      );
     } finally {
-      setIsSaving(false)
+      setIsSaving(false);
     }
   }
 
-  function handleSubmit() {
-    if (!selectedAssignment) return
-    if (!validateSubmission()) return
+  // ========================================
+  // Submit Assignment
+  // ========================================
 
-    setIsSaving(true)
-    setErrorMessage("")
-    setFeedbackMessage("")
+  function handleSubmit() {
+    if (!selectedAssignment) return;
+
+    if (
+      selectedAssignment.submission?.status === "REVIEWED"
+    ) {
+      setErrorMessage(
+        "This assignment has already been reviewed."
+      );
+
+      return;
+    }
+
+    if (!validateSubmission()) return;
+
+    setIsSaving(true);
+    setErrorMessage("");
+    setFeedbackMessage("");
 
     try {
       submitAssignment({
@@ -317,20 +402,29 @@ export default function PendingAssignments({
         githubUrl: githubUrl.trim(),
         liveProjectUrl: liveProjectUrl.trim(),
         explanation: explanation.trim(),
-      })
+      });
 
-      setFeedbackMessage("Assignment submitted successfully.")
+      setFeedbackMessage(
+        "Assignment submitted successfully."
+      );
     } catch {
       setErrorMessage(
         "Unable to submit your assignment. Please try again."
-      )
+      );
     } finally {
-      setIsSaving(false)
+      setIsSaving(false);
     }
   }
 
+  // ========================================
+  // Main UI
+  // ========================================
+
   return (
     <section className="min-w-0 rounded-2xl border border-zinc-800 bg-zinc-900/50 p-5 md:p-6">
+
+      {/* Header */}
+
       <div className="mb-6 flex items-start justify-between gap-3">
         <div>
           <h2 className="text-lg font-semibold text-white">
@@ -343,9 +437,14 @@ export default function PendingAssignments({
         </div>
 
         <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-violet-500/10">
-          <ClipboardList size={21} className="text-violet-400" />
+          <ClipboardList
+            size={21}
+            className="text-violet-400"
+          />
         </div>
       </div>
+
+      {/* Statistics */}
 
       <div className="mb-6 grid grid-cols-3 gap-2">
         {statistics.map((stat) => (
@@ -365,6 +464,8 @@ export default function PendingAssignments({
           </div>
         ))}
       </div>
+
+      {/* Overdue Warning */}
 
       {overdueCount > 0 && (
         <div className="mb-5 flex items-start gap-3 rounded-xl border border-red-500/20 bg-red-500/5 p-4">
@@ -386,6 +487,8 @@ export default function PendingAssignments({
         </div>
       )}
 
+      {/* Empty State */}
+
       {visibleAssignments.length === 0 && (
         <div className="rounded-xl border border-dashed border-zinc-700 p-9 text-center">
           <CheckCircle2
@@ -403,31 +506,22 @@ export default function PendingAssignments({
         </div>
       )}
 
+      {/* Assignment List */}
+
       <div className="space-y-3">
         {visibleAssignments.map((assignment) => {
           const cohort = cohorts.find(
             (item) => item.id === assignment.cohortId
-          )
+          );
 
-          const status =
-            assignment.submission?.status === "REVISION_REQUESTED"
-              ? {
-                  label: "Revision Requested",
-                  style: "bg-amber-500/10 text-amber-400",
-                }
-              : statusConfig[assignment.status]
-          const isOverdue = assignment.status === "OVERDUE"
-
-          const isSubmitted =
-            assignment.status === "SUBMITTED" ||
-            assignment.status === "REVIEWED" ||
-            assignment.submission?.status === "REVISION_REQUESTED"
+          const status = assignment.studentStatus;
+          const isReviewed = status === "REVIEWED";
 
           return (
             <article
               key={assignment.id}
               className={`rounded-xl border bg-zinc-950/50 p-4 ${
-                isOverdue
+                status === "OVERDUE"
                   ? "border-red-500/20"
                   : "border-zinc-800"
               }`}
@@ -453,23 +547,27 @@ export default function PendingAssignments({
 
               <div className="mt-3 flex flex-wrap gap-2">
                 <span
-                  className={`rounded-full px-2.5 py-1 text-[10px] font-medium ${
-                    difficultyStyles[assignment.difficulty]
-                  }`}
+                  className={`rounded-full px-2.5 py-1 text-[10px] font-medium ${difficultyStyles[assignment.difficulty]}`}
                 >
                   {assignment.difficulty}
                 </span>
 
                 <span
-                  className={`rounded-full px-2.5 py-1 text-[10px] font-medium ${status.style}`}
+                  className={`rounded-full px-2.5 py-1 text-[10px] font-medium ${statusStyles[status]}`}
                 >
-                  {status.label}
+                  {statusLabels[status]}
                 </span>
               </div>
 
               <p className="mt-3 text-xs leading-relaxed text-zinc-400">
                 {assignment.description}
               </p>
+
+              {assignment.instructions && (
+                <p className="mt-2 whitespace-pre-wrap text-xs text-zinc-500">
+                  {assignment.instructions}
+                </p>
+              )}
 
               <div className="mt-4 space-y-2 rounded-lg bg-zinc-900/60 p-3">
                 <div className="flex items-center gap-2 text-xs text-zinc-400">
@@ -479,14 +577,18 @@ export default function PendingAssignments({
 
                 <div
                   className={`flex items-center gap-2 text-xs ${
-                    isOverdue ? "text-red-400" : "text-amber-400"
+                    status === "OVERDUE"
+                      ? "text-red-400"
+                      : "text-amber-400"
                   }`}
                 >
                   <Clock size={14} />
 
-                  {isSubmitted
-                    ? "Submission received"
-                    : getDeadlineLabel(assignment.dueDate)}
+                  {isReviewed
+                    ? "Evaluation completed"
+                    : assignment.submission
+                      ? "Submission received"
+                      : getDeadlineLabel(assignment.dueDate)}
                 </div>
 
                 <div className="flex items-center gap-2 text-xs text-violet-400">
@@ -521,31 +623,37 @@ export default function PendingAssignments({
               >
                 <ClipboardList size={14} />
 
-
-{assignment.submission?.status === "REVISION_REQUESTED"
-  ? "Update Submission"
-  : assignment.status === "REVIEWED"
-    ? "View Submission"
-    : assignment.status === "SUBMITTED"
-      ? "View / Update Submission"
-      : "Open Assignment"}
+                {status === "REVISION_REQUESTED"
+                  ? "Update Submission"
+                  : isReviewed
+                    ? "View Submission"
+                    : assignment.submission
+                      ? "View / Update Submission"
+                      : "Open Assignment"}
               </button>
             </article>
-          )
+          );
         })}
       </div>
 
+      {/* Preview Notice */}
+
       {isPreview && (
         <p className="mt-4 text-[11px] leading-relaxed text-zinc-600">
-          Development preview: submissions are stored locally in this
-          browser. Backend persistence and secure authentication are
-          not connected yet.
+          Development preview: assignments and submissions are
+          stored locally in this browser. Backend persistence
+          and secure authentication are not connected yet.
         </p>
       )}
+
+      {/* Submission Modal */}
 
       {selectedAssignment && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-black/75 p-4">
           <div className="my-auto w-full max-w-2xl rounded-2xl border border-zinc-700 bg-zinc-950 p-5 shadow-2xl md:p-6">
+
+            {/* Modal Header */}
+
             <div className="mb-5 flex items-start justify-between gap-3">
               <div>
                 <p className="text-xs font-medium text-violet-400">
@@ -571,6 +679,8 @@ export default function PendingAssignments({
               </button>
             </div>
 
+            {/* Previous Evaluation */}
+
             {selectedAssignment.submission?.mentorFeedback && (
               <div className="mb-4 rounded-xl border border-amber-500/20 bg-amber-500/5 p-3">
                 <p className="text-xs font-semibold text-amber-400">
@@ -580,8 +690,17 @@ export default function PendingAssignments({
                 <p className="mt-1 whitespace-pre-wrap text-xs text-zinc-300">
                   {selectedAssignment.submission.mentorFeedback}
                 </p>
+
+                {selectedAssignment.submission.earnedPoints !== undefined && (
+                  <p className="mt-2 text-xs font-semibold text-emerald-400">
+                    Marks: {selectedAssignment.submission.earnedPoints} /{" "}
+                    {selectedAssignment.maxPoints}
+                  </p>
+                )}
               </div>
             )}
+
+            {/* Submission Form */}
 
             <div className="space-y-4">
               <div>
@@ -590,19 +709,20 @@ export default function PendingAssignments({
                 </label>
 
                 <div className="relative">
-                  <Link2
+                  <Code2
                     size={16}
                     className="absolute left-3 top-3 text-zinc-500"
                   />
 
                   <input
                     type="url"
+                    disabled={selectedAssignment.submission?.status === "REVIEWED"}
                     value={githubUrl}
                     onChange={(event) =>
                       setGithubUrl(event.target.value)
                     }
                     placeholder="https://github.com/username/repository"
-                    className="w-full rounded-lg border border-zinc-700 bg-zinc-900 py-2.5 pl-10 pr-3 text-sm text-white outline-none placeholder:text-zinc-600 focus:border-violet-500"
+                    className="w-full rounded-lg border border-zinc-700 bg-zinc-900 py-2.5 pl-10 pr-3 text-sm text-white outline-none placeholder:text-zinc-600 focus:border-violet-500 disabled:opacity-50"
                   />
                 </div>
               </div>
@@ -620,12 +740,13 @@ export default function PendingAssignments({
 
                   <input
                     type="url"
+                    disabled={selectedAssignment.submission?.status === "REVIEWED"}
                     value={liveProjectUrl}
                     onChange={(event) =>
                       setLiveProjectUrl(event.target.value)
                     }
                     placeholder="https://your-project.vercel.app"
-                    className="w-full rounded-lg border border-zinc-700 bg-zinc-900 py-2.5 pl-10 pr-3 text-sm text-white outline-none placeholder:text-zinc-600 focus:border-violet-500"
+                    className="w-full rounded-lg border border-zinc-700 bg-zinc-900 py-2.5 pl-10 pr-3 text-sm text-white outline-none placeholder:text-zinc-600 focus:border-violet-500 disabled:opacity-50"
                   />
                 </div>
               </div>
@@ -637,15 +758,18 @@ export default function PendingAssignments({
 
                 <textarea
                   rows={5}
+                  disabled={selectedAssignment.submission?.status === "REVIEWED"}
                   value={explanation}
                   onChange={(event) =>
                     setExplanation(event.target.value)
                   }
                   placeholder="Explain your approach, implementation and what you learned..."
-                  className="w-full resize-y rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-3 text-sm text-white outline-none placeholder:text-zinc-600 focus:border-violet-500"
+                  className="w-full resize-y rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-3 text-sm text-white outline-none placeholder:text-zinc-600 focus:border-violet-500 disabled:opacity-50"
                 />
               </div>
             </div>
+
+            {/* Feedback Messages */}
 
             {errorMessage && (
               <p className="mt-4 rounded-lg border border-red-500/20 bg-red-500/5 p-3 text-xs text-red-400">
@@ -659,7 +783,9 @@ export default function PendingAssignments({
               </p>
             )}
 
-            <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+            {/* Actions */}
+
+            <div className="mt-6 flex flex-col-reverse gap-3 border-t border-zinc-800 pt-5 sm:flex-row sm:flex-wrap sm:justify-end">
               <button
                 type="button"
                 onClick={closeAssignment}
@@ -668,29 +794,40 @@ export default function PendingAssignments({
                 Close
               </button>
 
-              <button
-                type="button"
-                disabled={isSaving}
-                onClick={handleSaveDraft}
-                className="flex items-center justify-center gap-2 rounded-lg border border-zinc-700 px-4 py-2.5 text-xs font-medium text-zinc-300 hover:bg-zinc-800 disabled:opacity-50"
-              >
-                <Save size={14} />
-                Save Draft
-              </button>
+              {selectedAssignment.submission?.status !== "REVIEWED" && (
+                <>
+                  <button
+                    type="button"
+                    disabled={isSaving}
+                    onClick={handleSaveDraft}
+                    className="flex items-center justify-center gap-2 rounded-lg border border-zinc-700 px-4 py-2.5 text-xs font-medium text-zinc-300 hover:bg-zinc-800 disabled:opacity-50"
+                  >
+                    <Save size={14} />
+                    Save Draft
+                  </button>
 
-              <button
-                type="button"
-                disabled={isSaving}
-                onClick={handleSubmit}
-                className="flex items-center justify-center gap-2 rounded-lg bg-violet-600 px-4 py-2.5 text-xs font-semibold text-white hover:bg-violet-500 disabled:opacity-50"
-              >
-                <Send size={14} />
-                Submit Assignment
-              </button>
+                  <button
+                    type="button"
+                    disabled={isSaving}
+                    onClick={handleSubmit}
+                    className="flex items-center justify-center gap-2 rounded-lg bg-violet-600 px-4 py-2.5 text-xs font-semibold text-white hover:bg-violet-500 disabled:opacity-50"
+                  >
+                    <Send size={14} />
+                    Submit Assignment
+                  </button>
+                </>
+              )}
+
+              {selectedAssignment.submission?.status === "REVIEWED" && (
+                <span className="flex items-center gap-2 text-xs text-emerald-400">
+                  <CheckCircle2 size={15} />
+                  Evaluation completed
+                </span>
+              )}
             </div>
           </div>
         </div>
       )}
     </section>
-  )
+  );
 }

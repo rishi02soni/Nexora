@@ -3,29 +3,29 @@ import {
   Link,
   NavLink,
   useLocation,
-} from "react-router-dom"
+} from "react-router-dom";
 
 import {
   PanelLeftClose,
   PanelLeftOpen,
   X,
-} from "lucide-react"
+} from "lucide-react";
 
-import { dashboardNavigation } from "@/config/dashboard"
-import { siteConfig } from "@/config/site"
+import { dashboardNavigation } from "@/config/dashboard";
+import { siteConfig } from "@/config/site";
 
-import type { UserRole } from "@/features/auth/types/auth.types"
+import type { UserRole } from "@/features/auth/types/auth.types";
 
 // ========================================
 // Sidebar Props
 // ========================================
 
 interface SidebarProps {
-  role: UserRole
-  collapsed: boolean
-  mobileOpen: boolean
-  onToggle: () => void
-  onMobileClose: () => void
+  role: UserRole;
+  collapsed: boolean;
+  mobileOpen: boolean;
+  onToggle: () => void;
+  onMobileClose: () => void;
 }
 
 // ========================================
@@ -38,12 +38,17 @@ const availableDevRoutes = new Set([
   "/dev/admin/students",
   "/dev/admin/mentors",
   "/dev/admin/courses",
+  "/dev/admin/sessions",
+  "/dev/admin/assignments",
 
   "/dev/student",
+  "/dev/student/assignments",
 
   "/dev/mentor",
   "/dev/mentor/students",
-])
+  "/dev/mentor/sessions",
+  "/dev/mentor/assignments",
+]);
 
 // ========================================
 // Available Production Routes
@@ -54,10 +59,14 @@ const availableProtectedRoutes = new Set([
   "/dashboard/admin/cohorts",
   "/dashboard/admin/students",
   "/dashboard/admin/mentors",
-  "/dashboard/student",
-  "/dashboard/mentor",
   "/dashboard/admin/courses",
-])
+  "/dashboard/admin/sessions",
+  "/dashboard/admin/assignments",
+
+  "/dashboard/student",
+
+  "/dashboard/mentor",
+]);
 
 // ========================================
 // Sidebar Component
@@ -70,16 +79,14 @@ export default function Sidebar({
   onToggle,
   onMobileClose,
 }: SidebarProps) {
-  const location = useLocation()
+  const location = useLocation();
 
-  // Role-specific navigation
-  const navigation = dashboardNavigation[role]
+  const navigation = dashboardNavigation[role];
 
-  const rolePath = role.toLowerCase()
+  const rolePath = role.toLowerCase();
 
-  const productionBasePath = `/dashboard/${rolePath}`
-
-  const developmentBasePath = `/dev/${rolePath}`
+  const productionBasePath = `/dashboard/${rolePath}`;
+  const developmentBasePath = `/dev/${rolePath}`;
 
   // ========================================
   // Detect Development Preview
@@ -92,7 +99,7 @@ export default function Sidebar({
       location.pathname.startsWith(
         `${developmentBasePath}/`
       )
-    )
+    );
 
   // ========================================
   // Resolve Navigation Hrefs
@@ -109,10 +116,10 @@ export default function Sidebar({
       return href.replace(
         productionBasePath,
         developmentBasePath
-      )
+      );
     }
 
-    return href
+    return href;
   }
 
   // ========================================
@@ -121,7 +128,7 @@ export default function Sidebar({
 
   const homeHref = isDevPreview
     ? developmentBasePath
-    : "/dashboard"
+    : "/dashboard";
 
   // ========================================
   // Render
@@ -169,10 +176,7 @@ export default function Sidebar({
           }
         `}
       >
-
-        {/* ================================== */}
         {/* Brand */}
-        {/* ================================== */}
 
         <div
           className="
@@ -188,8 +192,6 @@ export default function Sidebar({
             aria-label={`${siteConfig.name} home`}
             className="flex min-w-0 items-center gap-3"
           >
-            {/* Existing NEXORA Logo Mark */}
-
             <div
               className="
                 flex size-10 shrink-0
@@ -204,18 +206,12 @@ export default function Sidebar({
               N
             </div>
 
-            {/* Brand Name */}
-
             <span
               className={`
                 truncate text-lg font-bold
                 tracking-widest
                 text-[var(--foreground)]
-                ${
-                  collapsed
-                    ? "lg:hidden"
-                    : ""
-                }
+                ${collapsed ? "lg:hidden" : ""}
               `}
             >
               {siteConfig.name}
@@ -241,9 +237,7 @@ export default function Sidebar({
           </button>
         </div>
 
-        {/* ================================== */}
         {/* Navigation */}
-        {/* ================================== */}
 
         <nav
           aria-label={`${role} dashboard navigation`}
@@ -255,41 +249,31 @@ export default function Sidebar({
         >
           {navigation.map((group) => (
             <div key={group.title}>
-
-              {/* Navigation Group Heading */}
-
               <p
                 className={`
                   mb-3 px-3
                   text-[10px] font-semibold
                   uppercase tracking-wider
                   text-[var(--muted-foreground)]
-                  ${
-                    collapsed
-                      ? "lg:hidden"
-                      : ""
-                  }
+                  ${collapsed ? "lg:hidden" : ""}
                 `}
               >
                 {group.title}
               </p>
 
-              {/* Navigation Items */}
-
               <div className="space-y-1">
-
                 {group.items.map((item) => {
-                  const href = resolveHref(item.href)
+                  const href = resolveHref(item.href);
 
                   const isOverview =
-                    item.href === productionBasePath
+                    item.href === productionBasePath;
 
                   const availableRoutes = isDevPreview
                     ? availableDevRoutes
-                    : availableProtectedRoutes
+                    : availableProtectedRoutes;
 
                   const isUnavailable =
-                    !availableRoutes.has(href)
+                    !availableRoutes.has(href);
 
                   // Disabled Navigation Item
 
@@ -308,11 +292,7 @@ export default function Sidebar({
                           text-sm
                           text-[var(--muted-foreground)]
                           opacity-50
-                          ${
-                            collapsed
-                              ? "lg:justify-center"
-                              : ""
-                          }
+                          ${collapsed ? "lg:justify-center" : ""}
                         `}
                       >
                         <item.icon
@@ -323,17 +303,13 @@ export default function Sidebar({
                         <span
                           className={`
                             whitespace-nowrap
-                            ${
-                              collapsed
-                                ? "lg:hidden"
-                                : ""
-                            }
+                            ${collapsed ? "lg:hidden" : ""}
                           `}
                         >
                           {item.title}
                         </span>
                       </button>
-                    )
+                    );
                   }
 
                   // Available Navigation Item
@@ -352,11 +328,7 @@ export default function Sidebar({
                           rounded-lg px-3
                           text-sm
                           transition-colors duration-200
-                          ${
-                            collapsed
-                              ? "lg:justify-center"
-                              : ""
-                          }
+                          ${collapsed ? "lg:justify-center" : ""}
                           ${
                             isActive
                               ? `
@@ -381,27 +353,20 @@ export default function Sidebar({
                       <span
                         className={`
                           whitespace-nowrap
-                          ${
-                            collapsed
-                              ? "lg:hidden"
-                              : ""
-                          }
+                          ${collapsed ? "lg:hidden" : ""}
                         `}
                       >
                         {item.title}
                       </span>
                     </NavLink>
-                  )
+                  );
                 })}
-
               </div>
             </div>
           ))}
         </nav>
 
-        {/* ================================== */}
         {/* Sidebar Footer */}
-        {/* ================================== */}
 
         <div
           className="
@@ -410,20 +375,13 @@ export default function Sidebar({
             p-4
           "
         >
-
-          {/* Workspace Information */}
-
           <div
             className={`
               mb-4 rounded-xl
               border border-indigo-500/20
               bg-indigo-500/5
               p-3
-              ${
-                collapsed
-                  ? "lg:hidden"
-                  : ""
-              }
+              ${collapsed ? "lg:hidden" : ""}
             `}
           >
             <p className="text-xs font-semibold text-indigo-500">
@@ -475,9 +433,8 @@ export default function Sidebar({
               </span>
             )}
           </button>
-
         </div>
       </aside>
     </>
-  )
+  );
 }

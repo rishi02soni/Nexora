@@ -1,4 +1,3 @@
-
 import {
   PlayCircle,
   FileText,
@@ -10,6 +9,8 @@ import {
   Trash2,
   Eye,
   FolderOpen,
+  Globe,
+  RotateCcw,
 } from "lucide-react"
 
 import type { Lesson } from "../types/curriculum.types"
@@ -19,6 +20,7 @@ interface LessonRowProps {
   lesson: Lesson
   onEdit: (lesson: Lesson) => void
   onDelete: (lessonId: string) => void
+  onToggleStatus: (lesson: Lesson) => void
 }
 
 const lessonTypeConfig = {
@@ -69,6 +71,7 @@ export default function LessonRow({
   lesson,
   onEdit,
   onDelete,
+  onToggleStatus,
 }: LessonRowProps) {
   const config = lessonTypeConfig[lesson.type]
   const Icon = config.icon
@@ -78,17 +81,9 @@ export default function LessonRow({
   )
 
   const handlePreview = () => {
-    if (lesson.type === "VIDEO" && lesson.videoUrl) {
-      window.open(
-        lesson.videoUrl,
-        "_blank",
-        "noopener,noreferrer"
-      )
-      return
-    }
-
     if (
-      lesson.type === "EXTERNAL_LINK" &&
+      (lesson.type === "VIDEO" ||
+        lesson.type === "EXTERNAL_LINK") &&
       lesson.videoUrl
     ) {
       window.open(
@@ -128,13 +123,17 @@ export default function LessonRow({
     }
   }
 
+  const statusActionLabel =
+    lesson.status === "PUBLISHED"
+      ? "Unpublish"
+      : lesson.status === "DRAFT"
+        ? "Publish"
+        : "Restore to Draft"
+
   return (
     <article className="group flex flex-col gap-4 rounded-xl border border-white/10 bg-[#111827] p-4 transition duration-200 hover:border-blue-500/30 hover:bg-[#151f30] sm:flex-row sm:items-center sm:justify-between">
 
-      {/* Lesson Information */}
-
       <div className="flex min-w-0 flex-1 items-start gap-3">
-
         <div
           className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${config.color}`}
         >
@@ -142,11 +141,7 @@ export default function LessonRow({
         </div>
 
         <div className="min-w-0 flex-1">
-
-          {/* Title and Badges */}
-
           <div className="flex flex-wrap items-center gap-2">
-
             <h4 className="text-sm font-semibold text-white">
               {lesson.order}. {lesson.title}
             </h4>
@@ -157,19 +152,13 @@ export default function LessonRow({
                 Free Preview
               </span>
             )}
-
           </div>
-
-          {/* Description */}
 
           <p className="mt-1 line-clamp-2 text-sm leading-relaxed text-slate-400">
             {lesson.description}
           </p>
 
-          {/* Metadata */}
-
           <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-slate-500">
-
             <span className="inline-flex items-center gap-1.5">
               <Icon className="h-3.5 w-3.5" />
               {config.label}
@@ -184,25 +173,16 @@ export default function LessonRow({
               <FolderOpen className="h-3.5 w-3.5" />
               {lesson.resources.length} Resources
             </span>
-
           </div>
-
         </div>
       </div>
 
-      {/* Actions */}
-
       <div className="flex shrink-0 flex-wrap items-center gap-2">
-
-        {/* Status */}
-
         <span
           className={`rounded-full border px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide ${statusStyles[lesson.status]}`}
         >
           {lesson.status}
         </span>
-
-        {/* Preview */}
 
         <button
           type="button"
@@ -219,19 +199,32 @@ export default function LessonRow({
           <Eye className="h-4 w-4" />
         </button>
 
-        {/* Edit */}
+        <button
+          type="button"
+          onClick={() => onToggleStatus(lesson)}
+          disabled={lesson.status === "ARCHIVED"}
+          title={statusActionLabel}
+          aria-label={`${statusActionLabel} ${lesson.title}`}
+          className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-emerald-500/20 bg-emerald-500/10 px-2.5 py-2 text-xs font-medium text-emerald-400 transition hover:bg-emerald-500/20 disabled:cursor-not-allowed disabled:opacity-40"
+        >
+          {lesson.status === "PUBLISHED" ? (
+            <RotateCcw className="h-4 w-4" />
+          ) : (
+            <Globe className="h-4 w-4" />
+          )}
+          <span>{statusActionLabel}</span>
+        </button>
 
         <button
           type="button"
           onClick={() => onEdit(lesson)}
+          disabled={lesson.status === "ARCHIVED"}
           title="Edit lesson"
           aria-label={`Edit ${lesson.title}`}
-          className="inline-flex items-center justify-center rounded-lg border border-white/10 p-2 text-slate-400 transition hover:border-indigo-500/30 hover:bg-indigo-500/10 hover:text-indigo-400"
+          className="inline-flex items-center justify-center rounded-lg border border-white/10 p-2 text-slate-400 transition hover:border-indigo-500/30 hover:bg-indigo-500/10 hover:text-indigo-400 disabled:cursor-not-allowed disabled:opacity-40"
         >
           <Pencil className="h-4 w-4" />
         </button>
-
-        {/* Delete */}
 
         <button
           type="button"
@@ -242,7 +235,6 @@ export default function LessonRow({
         >
           <Trash2 className="h-4 w-4" />
         </button>
-
       </div>
     </article>
   )

@@ -58,7 +58,6 @@ export default function StudentDashboard({
     codingPerformance,
     platforms,
     sessions,
-    assignments,
     leaderboard,
     recentActivity,
     goals,
@@ -291,8 +290,7 @@ export default function StudentDashboard({
             className="min-w-0"
           >
 
-<PendingAssignments
-  assignments={assignments}
+<PendingAssignments 
   cohorts={cohorts}
   studentId={student.id}
   isPreview={isPreview}
