@@ -129,8 +129,6 @@ function migrateStudentData(
         ...sourceStudent,
         ...student,
 
-        // Preserve existing non-empty assignments.
-        // Restore mock assignments only when empty.
         cohortIds:
           student.cohortIds?.length > 0
             ? student.cohortIds
@@ -158,9 +156,7 @@ export const useStudentStore = create<StudentState>()(
         ? structuredClone(mockStudents)
         : [],
 
-      // ======================================
       // Add Student
-      // ======================================
 
       addStudent: (data) => {
         if (!import.meta.env.DEV) {
@@ -227,9 +223,7 @@ export const useStudentStore = create<StudentState>()(
         return success("Student added successfully.")
       },
 
-      // ======================================
       // Update Student
-      // ======================================
 
       updateStudent: (id, data) => {
         if (!import.meta.env.DEV) {
@@ -297,9 +291,7 @@ export const useStudentStore = create<StudentState>()(
         return success("Student updated successfully.")
       },
 
-      // ======================================
       // Delete Student
-      // ======================================
 
       deleteStudent: (id) => {
         if (!import.meta.env.DEV) {
@@ -327,9 +319,7 @@ export const useStudentStore = create<StudentState>()(
         return success("Student deleted successfully.")
       },
 
-      // ======================================
       // Update Account Status
-      // ======================================
 
       updateStudentStatus: (id, status) => {
         if (!import.meta.env.DEV) {
@@ -365,9 +355,7 @@ export const useStudentStore = create<StudentState>()(
         )
       },
 
-      // ======================================
       // Approve Student
-      // ======================================
 
       approveStudent: (id) => {
         const student = get().getStudentById(id)
@@ -388,9 +376,7 @@ export const useStudentStore = create<StudentState>()(
         )
       },
 
-      // ======================================
       // Suspend Student
-      // ======================================
 
       suspendStudent: (id) => {
         const student = get().getStudentById(id)
@@ -411,9 +397,7 @@ export const useStudentStore = create<StudentState>()(
         )
       },
 
-      // ======================================
       // Activate Student
-      // ======================================
 
       activateStudent: (id) => {
         const student = get().getStudentById(id)
@@ -437,9 +421,7 @@ export const useStudentStore = create<StudentState>()(
         )
       },
 
-      // ======================================
       // Enroll Student
-      // ======================================
 
       enrollStudent: (studentId, cohortId) => {
         const student =
@@ -497,9 +479,7 @@ export const useStudentStore = create<StudentState>()(
         )
       },
 
-      // ======================================
       // Remove Student From Cohort
-      // ======================================
 
       removeStudentFromCohort: (
         studentId,
@@ -556,22 +536,17 @@ export const useStudentStore = create<StudentState>()(
         )
       },
 
-      // ======================================
       // Get Student
-      // ======================================
 
       getStudentById: (id) =>
         get().students.find(
           (student) => student.id === id
         ),
 
-      // ======================================
       // Calculate Statistics
-      // ======================================
 
       getStatistics: () => {
         const students = get().students
-
         const totalStudents = students.length
 
         const averageProgress =
@@ -613,9 +588,7 @@ export const useStudentStore = create<StudentState>()(
         }
       },
 
-      // ======================================
       // Reset Development Data
-      // ======================================
 
       resetStudents: () => {
         if (!import.meta.env.DEV) return
@@ -643,21 +616,11 @@ export const useStudentStore = create<StudentState>()(
       },
     }),
 
-    // ======================================
-    // Zustand Persist Configuration
-    // ======================================
-
     {
       name: "nexora-students-v1",
-
       version: 2,
-
       migrate: migrateStudentData,
-
-      storage: createJSONStorage(
-        () => localStorage
-      ),
-
+      storage: createJSONStorage(() => localStorage),
       skipHydration: !import.meta.env.DEV,
 
       partialize: (state) => ({

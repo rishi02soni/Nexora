@@ -488,7 +488,11 @@ export default function AdminAssignmentsPage() {
 
     try {
       if (editingAssignment) {
-        updateAssignment(editingAssignment.id, payload);
+        updateAssignment(editingAssignment.id, {
+          ...payload,
+          cohortId: form.cohortId,
+          mentorId: form.mentorId,
+        });
       } else {
         createAssignment({
           ...payload,
@@ -1373,7 +1377,6 @@ export default function AdminAssignmentsPage() {
 
                   <select
                     required
-                    disabled={Boolean(editingAssignment)}
                     value={form.cohortId}
                     onChange={(event) =>
                       handleFormChange("cohortId", event.target.value)
@@ -1399,7 +1402,7 @@ export default function AdminAssignmentsPage() {
 
                   <select
                     required
-                    disabled={Boolean(editingAssignment) || !form.cohortId}
+                    disabled={!form.cohortId}
                     value={form.mentorId}
                     onChange={(event) =>
                       handleFormChange("mentorId", event.target.value)
@@ -1486,12 +1489,6 @@ export default function AdminAssignmentsPage() {
                   />
                 </div>
               </div>
-
-              {editingAssignment && (
-                <p className="text-xs text-[var(--muted-foreground)]">
-                  Cohort and mentor cannot be changed after assignment creation.
-                </p>
-              )}
 
               <div className="flex flex-col-reverse gap-3 border-t border-[var(--border)] pt-5 sm:flex-row sm:justify-end">
                 <button

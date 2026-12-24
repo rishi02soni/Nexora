@@ -1,44 +1,41 @@
-import { LayoutDashboard, Clock3, Info } from "lucide-react"
 
-import type { StudentDashboardData } from "@/features/student-dashboard/types/dashboard.types"
+import {
+  LayoutDashboard,
+  Clock3,
+  Info,
+} from "lucide-react";
+
+import type {
+  StudentDashboardData,
+} from "@/features/student-dashboard/types/dashboard.types";
 
 import {
   formatDashboardDate,
   formatDashboardTime,
-} from "@/features/student-dashboard/services/dashboard.service"
+} from "@/features/student-dashboard/services/dashboard.service";
 
 // Dashboard Components
 
-import WelcomeBanner from "@/features/student-dashboard/components/WelcomeBanner"
-
-import StudentOverviewStats from "@/features/student-dashboard/components/StudentOverviewStats"
-
-import CodingActivityHeatmap from "@/features/student-dashboard/components/CodingActivityHeatmap"
-
-import CodingPerformanceChart from "@/features/student-dashboard/components/CodingPerformanceChart"
-
-import CodingPlatformsOverview from "@/features/student-dashboard/components/CodingPlatformsOverview"
-
-import MyCohorts from "@/features/student-dashboard/components/MyCohorts"
-
-import UpcomingSessions from "@/features/student-dashboard/components/UpcomingSessions"
-
-import PendingAssignments from "@/features/student-dashboard/components/PendingAssignments"
-
-import LeaderboardPreview from "@/features/student-dashboard/components/LeaderboardPreview"
-
-import RecentActivity from "@/features/student-dashboard/components/RecentActivity"
-
-import DailyGoals from "@/features/student-dashboard/components/DailyGoals"
-
-import Achievements from "@/features/student-dashboard/components/Achievements"
+import WelcomeBanner from "@/features/student-dashboard/components/WelcomeBanner";
+import StudentOverviewStats from "@/features/student-dashboard/components/StudentOverviewStats";
+import CodingActivityHeatmap from "@/features/student-dashboard/components/CodingActivityHeatmap";
+import CodingPerformanceChart from "@/features/student-dashboard/components/CodingPerformanceChart";
+import CodingPlatformsOverview from "@/features/student-dashboard/components/CodingPlatformsOverview";
+import MyCohorts from "@/features/student-dashboard/components/MyCohorts";
+import UpcomingSessions from "@/features/student-dashboard/components/UpcomingSessions";
+import PendingAssignments from "@/features/student-dashboard/components/PendingAssignments";
+import LeaderboardPreview from "@/features/student-dashboard/components/LeaderboardPreview";
+import RecentActivity from "@/features/student-dashboard/components/RecentActivity";
+import DailyGoals from "@/features/student-dashboard/components/DailyGoals";
+import Achievements from "@/features/student-dashboard/components/Achievements";
+import StudentAttendanceHistory from "@/features/student-dashboard/components/StudentAttendanceHistory";
 
 // ========================================
 // Component Props
 // ========================================
 
 interface StudentDashboardProps {
-  data: StudentDashboardData
+  data: StudentDashboardData;
 }
 
 // ========================================
@@ -64,7 +61,7 @@ export default function StudentDashboard({
     achievements,
     isPreview,
     lastUpdatedAt,
-  } = data
+  } = data;
 
   return (
     <div className="mx-auto w-full min-w-0 max-w-400 space-y-6 pb-8">
@@ -74,20 +71,16 @@ export default function StudentDashboard({
       ======================================== */}
 
       <header className="flex flex-wrap items-center justify-between gap-4">
-
         <div className="flex items-center gap-3">
 
           <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-indigo-500/20 bg-indigo-500/10">
-
             <LayoutDashboard
               size={22}
               className="text-indigo-400"
             />
-
           </div>
 
           <div>
-
             <h1 className="text-xl font-bold tracking-tight text-white md:text-2xl">
               Student Dashboard
             </h1>
@@ -95,13 +88,10 @@ export default function StudentDashboard({
             <p className="mt-1 text-xs text-zinc-500 md:text-sm">
               Track your learning, coding and career growth.
             </p>
-
           </div>
-
         </div>
 
         <div className="flex items-center gap-2 text-xs text-zinc-500">
-
           <Clock3 size={14} />
 
           <span>
@@ -109,9 +99,7 @@ export default function StudentDashboard({
             {" · "}
             {formatDashboardTime(lastUpdatedAt)}
           </span>
-
         </div>
-
       </header>
 
       {/* ========================================
@@ -127,7 +115,6 @@ export default function StudentDashboard({
           />
 
           <div>
-
             <p className="text-xs font-semibold text-amber-400">
               Student Dashboard Preview
             </p>
@@ -138,9 +125,7 @@ export default function StudentDashboard({
               Live platform synchronization and secure
               authentication require backend integration.
             </p>
-
           </div>
-
         </div>
       )}
 
@@ -149,13 +134,11 @@ export default function StudentDashboard({
       ======================================== */}
 
       <section aria-label="Welcome">
-
         <WelcomeBanner
           student={student}
           overview={overview}
           isPreview={isPreview}
         />
-
       </section>
 
       {/* ========================================
@@ -163,11 +146,20 @@ export default function StudentDashboard({
       ======================================== */}
 
       <section aria-label="Student statistics">
-
         <StudentOverviewStats
           overview={overview}
         />
+      </section>
 
+      {/* ========================================
+          Attendance History
+      ======================================== */}
+
+      <section aria-label="Student attendance">
+        <StudentAttendanceHistory
+          studentId={student.id}
+          cohorts={cohorts}
+        />
       </section>
 
       {/* ========================================
@@ -178,12 +170,10 @@ export default function StudentDashboard({
         aria-label="Coding activity"
         className="min-w-0"
       >
-
         <CodingActivityHeatmap
           activity={codingActivity}
           isPreview={isPreview}
         />
-
       </section>
 
       {/* ========================================
@@ -196,26 +186,21 @@ export default function StudentDashboard({
           aria-label="Coding performance"
           className="min-w-0 2xl:col-span-8"
         >
-
           <CodingPerformanceChart
             performance={codingPerformance}
             isPreview={isPreview}
           />
-
         </section>
 
         <section
           aria-label="Learning goals"
           className="min-w-0 2xl:col-span-4"
         >
-
           <DailyGoals
             goals={goals}
             isPreview={isPreview}
           />
-
         </section>
-
       </div>
 
       {/* ========================================
@@ -226,12 +211,10 @@ export default function StudentDashboard({
         aria-label="Connected coding platforms"
         className="min-w-0"
       >
-
         <CodingPlatformsOverview
           platforms={platforms}
           isPreview={isPreview}
         />
-
       </section>
 
       {/* ========================================
@@ -241,7 +224,6 @@ export default function StudentDashboard({
       <div className="space-y-4">
 
         <div>
-
           <h2 className="text-lg font-semibold text-white">
             Learning Workspace
           </h2>
@@ -249,7 +231,6 @@ export default function StudentDashboard({
           <p className="mt-1 text-sm text-zinc-500">
             Manage your cohorts, sessions and assignments.
           </p>
-
         </div>
 
         {/* My Cohorts */}
@@ -258,13 +239,11 @@ export default function StudentDashboard({
           aria-label="My cohorts"
           className="min-w-0"
         >
-
           <MyCohorts
             cohorts={cohorts}
             cohortProgress={cohortProgress}
             mentors={mentors}
           />
-
         </section>
 
         {/* Sessions and Assignments */}
@@ -275,30 +254,25 @@ export default function StudentDashboard({
             aria-label="Upcoming sessions"
             className="min-w-0"
           >
-
             <UpcomingSessions
               sessions={sessions}
               cohorts={cohorts}
               mentors={mentors}
               isPreview={isPreview}
             />
-
           </section>
 
           <section
             aria-label="Pending assignments"
             className="min-w-0"
           >
-
-<PendingAssignments 
-  cohorts={cohorts}
-  studentId={student.id}
-  isPreview={isPreview}
-/>
+            <PendingAssignments
+              cohorts={cohorts}
+              studentId={student.id}
+              isPreview={isPreview}
+            />
           </section>
-
         </div>
-
       </div>
 
       {/* ========================================
@@ -308,7 +282,6 @@ export default function StudentDashboard({
       <div className="space-y-4">
 
         <div>
-
           <h2 className="text-lg font-semibold text-white">
             Community & Engagement
           </h2>
@@ -316,7 +289,6 @@ export default function StudentDashboard({
           <p className="mt-1 text-sm text-zinc-500">
             Compete, stay consistent and celebrate your progress.
           </p>
-
         </div>
 
         {/* Community Leaderboard */}
@@ -325,12 +297,10 @@ export default function StudentDashboard({
           aria-label="Community leaderboard"
           className="min-w-0"
         >
-
           <LeaderboardPreview
             leaderboard={leaderboard}
             isPreview={isPreview}
           />
-
         </section>
 
         {/* Recent Activity and Achievements */}
@@ -341,28 +311,22 @@ export default function StudentDashboard({
             aria-label="Recent activity"
             className="min-w-0 2xl:col-span-5"
           >
-
             <RecentActivity
               activities={recentActivity}
               isPreview={isPreview}
             />
-
           </section>
 
           <section
             aria-label="Achievements"
             className="min-w-0 2xl:col-span-7"
           >
-
             <Achievements
               achievements={achievements}
               isPreview={isPreview}
             />
-
           </section>
-
         </div>
-
       </div>
 
       {/* ========================================
@@ -378,9 +342,8 @@ export default function StudentDashboard({
         <p className="mt-2 text-[11px] text-zinc-600">
           Your unified learning and developer workspace.
         </p>
-
       </footer>
 
     </div>
-  )
+  );
 }

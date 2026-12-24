@@ -2,7 +2,7 @@
 import { useStudentStore } from "@/stores/student.store"
 import { useCohortStore } from "@/stores/cohort.store"
 import { useMentorStore } from "@/stores/mentor.store"
-import { useAssignmentStore } from "@/stores/assignment.store"
+import { useAssignmentStore } from "@/services/assignment.store"
 
 import type { StudentDashboardData } from "../types/dashboard.types"
 

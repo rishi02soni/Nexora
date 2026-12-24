@@ -13,6 +13,9 @@ import CohortProgress from "@/components/dashboard/CohortProgress"
 import UpcomingSessions from "@/components/dashboard/UpcomingSessions"
 import RecentActivity from "@/components/dashboard/RecentActivity"
 
+import AdminAttendanceAnalytics from "@/features/attendance/components/AdminAttendanceAnalytics"
+import StudentPerformanceAnalytics from "@/features/students/components/StudentPerformanceAnalytics"
+
 import {
   dashboardStats,
   growthData,
@@ -91,6 +94,12 @@ export default function AdminDashboard() {
         />
 
       </div>
+
+      {/* Attendance Analytics */}
+      <AdminAttendanceAnalytics />
+
+      {/* Student Performance Analytics */}
+      <StudentPerformanceAnalytics />
 
     </div>
   )

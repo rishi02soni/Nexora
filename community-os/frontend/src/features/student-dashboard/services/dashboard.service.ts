@@ -13,7 +13,7 @@ import type {
 import type {
   Assignment,
   AssignmentSubmission,
-} from "@/stores/assignment.store"
+} from "@/services/assignment.store"
 
 import type {
   Achievement,
