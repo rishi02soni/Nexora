@@ -1,3 +1,4 @@
+
 import { lazy, Suspense } from "react"
 import { Route, Routes } from "react-router-dom"
 
@@ -107,6 +108,30 @@ const StudentCohortsPage = import.meta.env.DEV
     )
   : null
 
+const StudentSessionsPage = import.meta.env.DEV
+  ? lazy(
+      () => import("@/pages/dashboard/student/StudentSessionsPage")
+    )
+  : null
+
+const StudentLearningPage = import.meta.env.DEV
+  ? lazy(
+      () => import("@/pages/dashboard/student/StudentLearningPage")
+    )
+  : null
+
+const StudentCourseLearningPage = import.meta.env.DEV
+  ? lazy(
+      () => import("@/pages/dashboard/student/StudentCourseLearningPage")
+    )
+  : null
+
+const StudentProgressPage = import.meta.env.DEV
+  ? lazy(
+      () => import("@/pages/dashboard/student/StudentProgressPage")
+    )
+  : null
+
 // ========================================
 // Development Mentor Pages
 // ========================================
@@ -114,6 +139,12 @@ const StudentCohortsPage = import.meta.env.DEV
 const MentorDashboardPage = import.meta.env.DEV
   ? lazy(
       () => import("@/pages/dashboard/mentor/MentorDashboardPage")
+    )
+  : null
+
+const MentorCohortsPage = import.meta.env.DEV
+  ? lazy(
+      () => import("@/pages/dashboard/mentor/MentorCohortsPage")
     )
   : null
 
@@ -322,7 +353,12 @@ export function AppRoutes() {
           StudentDashboardPage &&
           StudentAssignmentsPage &&
           StudentCohortsPage &&
+          StudentSessionsPage &&
+          StudentLearningPage &&
+          StudentCourseLearningPage &&
+          StudentProgressPage &&
           MentorDashboardPage &&
+          MentorCohortsPage &&
           MentorStudentsPage &&
           MentorSessionsPage &&
           MentorAssignmentsPage && (
@@ -413,11 +449,36 @@ export function AppRoutes() {
                 element={<StudentCohortsPage />}
               />
 
+              <Route
+                path="/dev/student/sessions"
+                element={<StudentSessionsPage />}
+              />
+
+              <Route
+                path="/dev/student/learning"
+                element={<StudentLearningPage />}
+              />
+
+              <Route
+                path="/dev/student/learning/:courseId"
+                element={<StudentCourseLearningPage />}
+              />
+
+              <Route
+                path="/dev/student/progress"
+                element={<StudentProgressPage />}
+              />
+
               {/* Mentor Preview */}
 
               <Route
                 path="/dev/mentor"
                 element={<MentorDashboardPage />}
+              />
+
+              <Route
+                path="/dev/mentor/cohorts"
+                element={<MentorCohortsPage />}
               />
 
               <Route

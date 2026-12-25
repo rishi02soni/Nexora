@@ -17,9 +17,7 @@ import {
   type LucideIcon,
 } from "lucide-react"
 
-import type {
-  UserRole,
-} from "@/features/auth/types/auth.types"
+import type { UserRole } from "@/features/auth/types/auth.types"
 
 export interface NavigationItem {
   title: string
@@ -32,49 +30,64 @@ export interface NavigationGroup {
   items: NavigationItem[]
 }
 
+// Development Preview and Production route bases
+const adminBase = import.meta.env.DEV
+  ? "/dev/admin"
+  : "/dashboard/admin"
+
+const studentBase = import.meta.env.DEV
+  ? "/dev/student"
+  : "/dashboard/student"
+
+const mentorBase = import.meta.env.DEV
+  ? "/dev/mentor"
+  : "/dashboard/mentor"
+
 export const dashboardNavigation: Record<
   UserRole,
   NavigationGroup[]
 > = {
+  // ========================================
+  // ADMIN
+  // ========================================
+
   ADMIN: [
     {
       title: "WORKSPACE",
       items: [
-
         {
           title: "Courses",
-          href: "/dashboard/admin/courses",
+          href: `${adminBase}/courses`,
           icon: BookOpen,
         },
-
         {
           title: "Overview",
-          href: "/dashboard/admin",
+          href: adminBase,
           icon: LayoutDashboard,
         },
         {
           title: "Cohorts",
-          href: "/dashboard/admin/cohorts",
+          href: `${adminBase}/cohorts`,
           icon: Layers,
         },
         {
           title: "Students",
-          href: "/dashboard/admin/students",
+          href: `${adminBase}/students`,
           icon: GraduationCap,
         },
         {
           title: "Mentors",
-          href: "/dashboard/admin/mentors",
+          href: `${adminBase}/mentors`,
           icon: Users,
         },
         {
           title: "Sessions",
-          href: "/dashboard/admin/sessions",
+          href: `${adminBase}/sessions`,
           icon: CalendarDays,
         },
         {
           title: "Assignments",
-          href: "/dashboard/admin/assignments",
+          href: `${adminBase}/assignments`,
           icon: ClipboardList,
         },
       ],
@@ -84,17 +97,17 @@ export const dashboardNavigation: Record<
       items: [
         {
           title: "Coding Profiles",
-          href: "/dashboard/admin/profiles",
+          href: `${adminBase}/profiles`,
           icon: Code2,
         },
         {
           title: "Leaderboard",
-          href: "/dashboard/admin/leaderboard",
+          href: `${adminBase}/leaderboard`,
           icon: Trophy,
         },
         {
           title: "Analytics",
-          href: "/dashboard/admin/analytics",
+          href: `${adminBase}/analytics`,
           icon: ChartNoAxesCombined,
         },
       ],
@@ -104,17 +117,21 @@ export const dashboardNavigation: Record<
       items: [
         {
           title: "Access Control",
-          href: "/dashboard/admin/access",
+          href: `${adminBase}/access`,
           icon: ShieldCheck,
         },
         {
           title: "Settings",
-          href: "/dashboard/admin/settings",
+          href: `${adminBase}/settings`,
           icon: Settings,
         },
       ],
     },
   ],
+
+  // ========================================
+  // STUDENT
+  // ========================================
 
   STUDENT: [
     {
@@ -122,27 +139,27 @@ export const dashboardNavigation: Record<
       items: [
         {
           title: "Overview",
-          href: "/dashboard/student",
+          href: studentBase,
           icon: LayoutDashboard,
         },
         {
           title: "My Cohorts",
-          href: "/dashboard/student/cohorts",
+          href: `${studentBase}/cohorts`,
           icon: Layers,
         },
         {
           title: "My Learning",
-          href: "/dashboard/student/learning",
+          href: `${studentBase}/learning`,
           icon: BookOpen,
         },
         {
           title: "Sessions",
-          href: "/dashboard/student/sessions",
+          href: `${studentBase}/sessions`,
           icon: CalendarDays,
         },
         {
           title: "Assignments",
-          href: "/dashboard/student/assignments",
+          href: `${studentBase}/assignments`,
           icon: ClipboardList,
         },
       ],
@@ -152,22 +169,22 @@ export const dashboardNavigation: Record<
       items: [
         {
           title: "Coding Profiles",
-          href: "/dashboard/student/profiles",
+          href: `${studentBase}/profiles`,
           icon: Code2,
         },
         {
           title: "My Progress",
-          href: "/dashboard/student/progress",
+          href: `${studentBase}/progress`,
           icon: Activity,
         },
         {
           title: "Leaderboard",
-          href: "/dashboard/student/leaderboard",
+          href: `${studentBase}/leaderboard`,
           icon: Trophy,
         },
         {
           title: "Analytics",
-          href: "/dashboard/student/analytics",
+          href: `${studentBase}/analytics`,
           icon: ChartNoAxesCombined,
         },
       ],
@@ -177,17 +194,21 @@ export const dashboardNavigation: Record<
       items: [
         {
           title: "My Profile",
-          href: "/dashboard/student/account",
+          href: `${studentBase}/account`,
           icon: UserRound,
         },
         {
           title: "Settings",
-          href: "/dashboard/student/settings",
+          href: `${studentBase}/settings`,
           icon: Settings,
         },
       ],
     },
   ],
+
+  // ========================================
+  // MENTOR
+  // ========================================
 
   MENTOR: [
     {
@@ -195,27 +216,27 @@ export const dashboardNavigation: Record<
       items: [
         {
           title: "Overview",
-          href: "/dashboard/mentor",
+          href: mentorBase,
           icon: LayoutDashboard,
         },
         {
           title: "My Cohorts",
-          href: "/dashboard/mentor/cohorts",
+          href: `${mentorBase}/cohorts`,
           icon: Layers,
         },
         {
           title: "My Students",
-          href: "/dashboard/mentor/students",
+          href: `${mentorBase}/students`,
           icon: GraduationCap,
         },
         {
           title: "Sessions",
-          href: "/dashboard/mentor/sessions",
+          href: `${mentorBase}/sessions`,
           icon: CalendarDays,
         },
         {
           title: "Assignments",
-          href: "/dashboard/mentor/assignments",
+          href: `${mentorBase}/assignments`,
           icon: ClipboardList,
         },
       ],
@@ -225,17 +246,17 @@ export const dashboardNavigation: Record<
       items: [
         {
           title: "Student Progress",
-          href: "/dashboard/mentor/progress",
+          href: `${mentorBase}/progress`,
           icon: Activity,
         },
         {
           title: "Leaderboard",
-          href: "/dashboard/mentor/leaderboard",
+          href: `${mentorBase}/leaderboard`,
           icon: Trophy,
         },
         {
           title: "Analytics",
-          href: "/dashboard/mentor/analytics",
+          href: `${mentorBase}/analytics`,
           icon: ChartNoAxesCombined,
         },
       ],
@@ -245,12 +266,12 @@ export const dashboardNavigation: Record<
       items: [
         {
           title: "My Profile",
-          href: "/dashboard/mentor/account",
+          href: `${mentorBase}/account`,
           icon: UserRound,
         },
         {
           title: "Settings",
-          href: "/dashboard/mentor/settings",
+          href: `${mentorBase}/settings`,
           icon: Settings,
         },
       ],

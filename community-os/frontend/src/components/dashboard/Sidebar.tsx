@@ -33,6 +33,7 @@ interface SidebarProps {
 // ========================================
 
 const availableDevRoutes = new Set([
+  // Admin
   "/dev/admin",
   "/dev/admin/cohorts",
   "/dev/admin/students",
@@ -41,11 +42,20 @@ const availableDevRoutes = new Set([
   "/dev/admin/sessions",
   "/dev/admin/assignments",
   "/dev/admin/profiles",
+  "/dev/admin/leaderboard",
+  "/dev/admin/achievements",
 
+  // Student
   "/dev/student",
   "/dev/student/assignments",
+  "/dev/student/cohorts",
+  "/dev/student/sessions",
+  "/dev/student/learning",
+  "/dev/student/progress",
 
+  // Mentor
   "/dev/mentor",
+  "/dev/mentor/cohorts",
   "/dev/mentor/students",
   "/dev/mentor/sessions",
   "/dev/mentor/assignments",
@@ -56,6 +66,7 @@ const availableDevRoutes = new Set([
 // ========================================
 
 const availableProtectedRoutes = new Set([
+  // Admin
   "/dashboard/admin",
   "/dashboard/admin/cohorts",
   "/dashboard/admin/students",
@@ -64,9 +75,13 @@ const availableProtectedRoutes = new Set([
   "/dashboard/admin/sessions",
   "/dashboard/admin/assignments",
   "/dashboard/admin/profiles",
+  "/dashboard/admin/leaderboard",
+  "/dashboard/admin/achievements",
 
+  // Student
   "/dashboard/student",
 
+  // Mentor
   "/dashboard/mentor",
 ])
 
@@ -108,12 +123,13 @@ export default function Sidebar({
   // ========================================
 
   function resolveHref(href: string): string {
+    if (!isDevPreview) {
+      return href
+    }
+
     if (
-      isDevPreview &&
-      (
-        href === productionBasePath ||
-        href.startsWith(`${productionBasePath}/`)
-      )
+      href === productionBasePath ||
+      href.startsWith(`${productionBasePath}/`)
     ) {
       return href.replace(
         productionBasePath,
@@ -268,7 +284,8 @@ export default function Sidebar({
                   const href = resolveHref(item.href)
 
                   const isOverview =
-                    item.href === productionBasePath
+                    href === productionBasePath ||
+                    href === developmentBasePath
 
                   const availableRoutes = isDevPreview
                     ? availableDevRoutes

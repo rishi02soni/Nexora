@@ -1,7 +1,11 @@
-
 import type {
   Course,
+  CourseModule,
 } from "../types/course.types"
+
+// ========================================
+// Course Categories
+// ========================================
 
 export const courseCategories = [
   "Data Structures & Algorithms",
@@ -16,6 +20,487 @@ export const courseCategories = [
   "Database Management",
   "Other",
 ]
+
+// ========================================
+// DSA Curriculum
+// ========================================
+
+const dsaModules: CourseModule[] = [
+  {
+    id: "dsa-module-1",
+    title: "Programming Fundamentals",
+    description: "Build a strong foundation in Java programming.",
+    order: 1,
+    lessons: [
+      {
+        id: "dsa-lesson-1",
+        title: "Introduction to Programming",
+        description: "Understand programming concepts and problem solving.",
+        durationMinutes: 30,
+        type: "VIDEO",
+        resources: [],
+        order: 1,
+        isPreview: true,
+      },
+      {
+        id: "dsa-lesson-2",
+        title: "Java Basics and Syntax",
+        description: "Learn variables, data types and operators.",
+        durationMinutes: 45,
+        type: "VIDEO",
+        resources: [],
+        order: 2,
+        isPreview: false,
+      },
+      {
+        id: "dsa-lesson-3",
+        title: "Loops and Conditional Statements",
+        description: "Practice control flow and iteration.",
+        durationMinutes: 40,
+        type: "ARTICLE",
+        resources: [],
+        order: 3,
+        isPreview: false,
+      },
+    ],
+  },
+  {
+    id: "dsa-module-2",
+    title: "Core Data Structures",
+    description: "Learn essential data structures and their operations.",
+    order: 2,
+    lessons: [
+      {
+        id: "dsa-lesson-4",
+        title: "Arrays and Strings",
+        description: "Understand array operations and string manipulation.",
+        durationMinutes: 60,
+        type: "VIDEO",
+        resources: [],
+        order: 1,
+        isPreview: false,
+      },
+      {
+        id: "dsa-lesson-5",
+        title: "Linked Lists",
+        description: "Learn singly and doubly linked lists.",
+        durationMinutes: 55,
+        type: "VIDEO",
+        resources: [],
+        order: 2,
+        isPreview: false,
+      },
+      {
+        id: "dsa-lesson-6",
+        title: "Stacks and Queues",
+        description: "Understand LIFO and FIFO data structures.",
+        durationMinutes: 50,
+        type: "ARTICLE",
+        resources: [],
+        order: 3,
+        isPreview: false,
+      },
+    ],
+  },
+  {
+    id: "dsa-module-3",
+    title: "Algorithms",
+    description: "Master common algorithmic techniques.",
+    order: 3,
+    lessons: [
+      {
+        id: "dsa-lesson-7",
+        title: "Searching Algorithms",
+        description: "Learn linear and binary search.",
+        durationMinutes: 45,
+        type: "VIDEO",
+        resources: [],
+        order: 1,
+        isPreview: false,
+      },
+      {
+        id: "dsa-lesson-8",
+        title: "Sorting Algorithms",
+        description: "Explore merge sort, quick sort and other techniques.",
+        durationMinutes: 60,
+        type: "VIDEO",
+        resources: [],
+        order: 2,
+        isPreview: false,
+      },
+      {
+        id: "dsa-lesson-9",
+        title: "Recursion and Backtracking",
+        description: "Solve recursive and backtracking problems.",
+        durationMinutes: 55,
+        type: "CODING",
+        resources: [],
+        order: 3,
+        isPreview: false,
+      },
+    ],
+  },
+  {
+    id: "dsa-module-4",
+    title: "Advanced Problem Solving",
+    description: "Apply advanced techniques to interview problems.",
+    order: 4,
+    lessons: [
+      {
+        id: "dsa-lesson-10",
+        title: "Dynamic Programming",
+        description: "Understand memoization and tabulation.",
+        durationMinutes: 75,
+        type: "VIDEO",
+        resources: [],
+        order: 1,
+        isPreview: false,
+      },
+      {
+        id: "dsa-lesson-11",
+        title: "Graph Algorithms",
+        description: "Learn BFS, DFS and shortest path concepts.",
+        durationMinutes: 70,
+        type: "VIDEO",
+        resources: [],
+        order: 2,
+        isPreview: false,
+      },
+      {
+        id: "dsa-lesson-12",
+        title: "DSA Practice Assessment",
+        description: "Test your understanding with coding challenges.",
+        durationMinutes: 60,
+        type: "QUIZ",
+        resources: [],
+        order: 3,
+        isPreview: false,
+      },
+    ],
+  },
+]
+
+// ========================================
+// Full Stack Curriculum
+// ========================================
+
+const fullStackModules: CourseModule[] = [
+  {
+    id: "fs-module-1",
+    title: "Frontend Foundations",
+    description: "Build the foundation of web development.",
+    order: 1,
+    lessons: [
+      {
+        id: "fs-lesson-1",
+        title: "Introduction to Web Development",
+        description: "Understand browsers, websites and the web ecosystem.",
+        durationMinutes: 30,
+        type: "VIDEO",
+        resources: [],
+        order: 1,
+        isPreview: true,
+      },
+      {
+        id: "fs-lesson-2",
+        title: "HTML Fundamentals",
+        description: "Learn semantic HTML and page structure.",
+        durationMinutes: 50,
+        type: "VIDEO",
+        resources: [],
+        order: 2,
+        isPreview: false,
+      },
+      {
+        id: "fs-lesson-3",
+        title: "CSS and Responsive Design",
+        description: "Create responsive layouts using modern CSS.",
+        durationMinutes: 60,
+        type: "VIDEO",
+        resources: [],
+        order: 3,
+        isPreview: false,
+      },
+    ],
+  },
+  {
+    id: "fs-module-2",
+    title: "JavaScript and React",
+    description: "Build interactive frontend applications.",
+    order: 2,
+    lessons: [
+      {
+        id: "fs-lesson-4",
+        title: "JavaScript Fundamentals",
+        description: "Learn variables, functions and modern JavaScript.",
+        durationMinutes: 60,
+        type: "VIDEO",
+        resources: [],
+        order: 1,
+        isPreview: false,
+      },
+      {
+        id: "fs-lesson-5",
+        title: "DOM and Async JavaScript",
+        description: "Understand DOM manipulation, promises and async/await.",
+        durationMinutes: 55,
+        type: "ARTICLE",
+        resources: [],
+        order: 2,
+        isPreview: false,
+      },
+      {
+        id: "fs-lesson-6",
+        title: "React Fundamentals",
+        description: "Learn components, props, state and hooks.",
+        durationMinutes: 75,
+        type: "VIDEO",
+        resources: [],
+        order: 3,
+        isPreview: false,
+      },
+    ],
+  },
+  {
+    id: "fs-module-3",
+    title: "Backend Development",
+    description: "Develop server-side applications and APIs.",
+    order: 3,
+    lessons: [
+      {
+        id: "fs-lesson-7",
+        title: "Node.js Fundamentals",
+        description: "Understand Node.js runtime and modules.",
+        durationMinutes: 50,
+        type: "VIDEO",
+        resources: [],
+        order: 1,
+        isPreview: false,
+      },
+      {
+        id: "fs-lesson-8",
+        title: "Express and REST APIs",
+        description: "Build RESTful APIs using Express.",
+        durationMinutes: 65,
+        type: "VIDEO",
+        resources: [],
+        order: 2,
+        isPreview: false,
+      },
+      {
+        id: "fs-lesson-9",
+        title: "Authentication and Authorization",
+        description: "Understand secure authentication workflows.",
+        durationMinutes: 55,
+        type: "ARTICLE",
+        resources: [],
+        order: 3,
+        isPreview: false,
+      },
+    ],
+  },
+  {
+    id: "fs-module-4",
+    title: "Database and Deployment",
+    description: "Store application data and deploy projects.",
+    order: 4,
+    lessons: [
+      {
+        id: "fs-lesson-10",
+        title: "PostgreSQL Fundamentals",
+        description: "Learn relational databases and SQL queries.",
+        durationMinutes: 60,
+        type: "VIDEO",
+        resources: [],
+        order: 1,
+        isPreview: false,
+      },
+      {
+        id: "fs-lesson-11",
+        title: "Database Integration",
+        description: "Connect backend applications with PostgreSQL.",
+        durationMinutes: 50,
+        type: "CODING",
+        resources: [],
+        order: 2,
+        isPreview: false,
+      },
+      {
+        id: "fs-lesson-12",
+        title: "Full Stack Project",
+        description: "Build and deploy a complete web application.",
+        durationMinutes: 90,
+        type: "CODING",
+        resources: [],
+        order: 3,
+        isPreview: false,
+      },
+    ],
+  },
+]
+
+// ========================================
+// System Design Curriculum
+// ========================================
+
+const systemDesignModules: CourseModule[] = [
+  {
+    id: "sd-module-1",
+    title: "System Design Fundamentals",
+    description: "Understand the foundations of scalable systems.",
+    order: 1,
+    lessons: [
+      {
+        id: "sd-lesson-1",
+        title: "Introduction to System Design",
+        description: "Understand system design principles and tradeoffs.",
+        durationMinutes: 40,
+        type: "VIDEO",
+        resources: [],
+        order: 1,
+        isPreview: true,
+      },
+      {
+        id: "sd-lesson-2",
+        title: "Functional and Non-functional Requirements",
+        description: "Identify system requirements and constraints.",
+        durationMinutes: 45,
+        type: "ARTICLE",
+        resources: [],
+        order: 2,
+        isPreview: false,
+      },
+      {
+        id: "sd-lesson-3",
+        title: "Scalability and Availability",
+        description: "Understand horizontal and vertical scaling.",
+        durationMinutes: 55,
+        type: "VIDEO",
+        resources: [],
+        order: 3,
+        isPreview: false,
+      },
+    ],
+  },
+  {
+    id: "sd-module-2",
+    title: "Databases and Caching",
+    description: "Explore data storage and caching strategies.",
+    order: 2,
+    lessons: [
+      {
+        id: "sd-lesson-4",
+        title: "SQL and NoSQL Databases",
+        description: "Compare relational and non-relational databases.",
+        durationMinutes: 50,
+        type: "VIDEO",
+        resources: [],
+        order: 1,
+        isPreview: false,
+      },
+      {
+        id: "sd-lesson-5",
+        title: "Database Indexing",
+        description: "Understand indexing and query optimization.",
+        durationMinutes: 45,
+        type: "ARTICLE",
+        resources: [],
+        order: 2,
+        isPreview: false,
+      },
+      {
+        id: "sd-lesson-6",
+        title: "Caching Strategies",
+        description: "Learn caching patterns and cache invalidation.",
+        durationMinutes: 50,
+        type: "VIDEO",
+        resources: [],
+        order: 3,
+        isPreview: false,
+      },
+    ],
+  },
+  {
+    id: "sd-module-3",
+    title: "Distributed Systems",
+    description: "Understand distributed architecture concepts.",
+    order: 3,
+    lessons: [
+      {
+        id: "sd-lesson-7",
+        title: "Load Balancing",
+        description: "Understand load balancing and traffic distribution.",
+        durationMinutes: 45,
+        type: "VIDEO",
+        resources: [],
+        order: 1,
+        isPreview: false,
+      },
+      {
+        id: "sd-lesson-8",
+        title: "Message Queues",
+        description: "Learn asynchronous communication patterns.",
+        durationMinutes: 50,
+        type: "ARTICLE",
+        resources: [],
+        order: 2,
+        isPreview: false,
+      },
+      {
+        id: "sd-lesson-9",
+        title: "Microservices Architecture",
+        description: "Understand service boundaries and communication.",
+        durationMinutes: 60,
+        type: "VIDEO",
+        resources: [],
+        order: 3,
+        isPreview: false,
+      },
+    ],
+  },
+  {
+    id: "sd-module-4",
+    title: "Real World System Design",
+    description: "Apply system design concepts to practical scenarios.",
+    order: 4,
+    lessons: [
+      {
+        id: "sd-lesson-10",
+        title: "Design a URL Shortener",
+        description: "Explore a practical URL shortening architecture.",
+        durationMinutes: 60,
+        type: "VIDEO",
+        resources: [],
+        order: 1,
+        isPreview: false,
+      },
+      {
+        id: "sd-lesson-11",
+        title: "Design a Notification System",
+        description: "Design a scalable notification architecture.",
+        durationMinutes: 60,
+        type: "ARTICLE",
+        resources: [],
+        order: 2,
+        isPreview: false,
+      },
+      {
+        id: "sd-lesson-12",
+        title: "System Design Assessment",
+        description: "Evaluate your system design understanding.",
+        durationMinutes: 60,
+        type: "QUIZ",
+        resources: [],
+        order: 3,
+        isPreview: false,
+      },
+    ],
+  },
+]
+
+// ========================================
+// Mock Courses
+// ========================================
 
 export const mockCourses: Course[] = [
   {
@@ -33,8 +518,9 @@ export const mockCourses: Course[] = [
       "Algorithms",
       "Problem Solving",
     ],
+    modules: dsaModules,
     createdAt: "2026-10-01T10:00:00Z",
-    updatedAt: "2026-12-15T10:00:00Z",
+    updatedAt: "2026-12-25T10:00:00Z",
   },
   {
     id: "course-002",
@@ -53,8 +539,9 @@ export const mockCourses: Course[] = [
       "Node.js",
       "PostgreSQL",
     ],
+    modules: fullStackModules,
     createdAt: "2026-10-05T10:00:00Z",
-    updatedAt: "2026-12-15T10:00:00Z",
+    updatedAt: "2026-12-25T10:00:00Z",
   },
   {
     id: "course-003",
@@ -71,8 +558,9 @@ export const mockCourses: Course[] = [
       "Microservices",
       "Databases",
     ],
+    modules: systemDesignModules,
     createdAt: "2026-10-10T10:00:00Z",
-    updatedAt: "2026-12-15T10:00:00Z",
+    updatedAt: "2026-12-25T10:00:00Z",
   },
   {
     id: "course-004",
