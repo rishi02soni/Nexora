@@ -18,6 +18,7 @@ The platform aims to bring community management and developer growth tracking in
 <img width="959" height="508" alt="image" src="https://github.com/user-attachments/assets/99d74664-e032-4965-a41c-78363a742ae2" />
 <img width="955" height="511" alt="image" src="https://github.com/user-attachments/assets/30bfb8b9-d1a1-4e5f-828f-ce2a19c7cc3e" />
 
+---
 
 
 NEXORA is being developed as a full-stack web application with separate frontend and backend applications.
