@@ -20,6 +20,8 @@ The platform aims to bring community management and developer growth tracking in
 
 ---
 
+### BACKEND : In Progress...
+```Before 15 January```
 
 NEXORA is being developed as a full-stack web application with separate frontend and backend applications.
 
