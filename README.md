@@ -1,193 +1,200 @@
-# NEXORA — Community Operating System
+# NEXORA – Community OS
 
-**A unified platform for managing learning communities, cohorts, mentorship, courses, and student progress.**
+### A Unified Community Management & Developer Growth Platform
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Status-Active%20Development-blue?style=for-the-badge" />
-  <img src="https://img.shields.io/badge/Frontend-React%20%2B%20TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white" />
-  <img src="https://img.shields.io/badge/Build-Vite-646CFF?style=for-the-badge&logo=vite&logoColor=white" />
-  <img src="https://img.shields.io/badge/License-Proprietary-lightgrey?style=for-the-badge" />
+  <strong>Learn. Build. Connect. Grow.</strong>
 </p>
+
+NEXORA is a modern Community Operating System designed to manage learning communities, students, mentors, cohorts, assignments, sessions, and developer progress through a unified platform.
+
+The platform aims to bring community management and developer growth tracking into one workspace, helping administrators manage operations, mentors guide students, and students track their learning journey.
 
 ---
 
-## Overview
+## Project Overview
 
-NEXORA is a modular Community Operating System designed to simplify the management of structured learning communities.
+NEXORA is being developed as a full-stack web application with separate frontend and backend applications.
 
-It provides a centralized environment where administrators can manage cohorts, students, mentors, courses, curriculum, assignments, and learning activities through role-oriented dashboards.
+The platform follows a role-based architecture with three primary user roles:
 
-The platform focuses on building a scalable foundation for educational communities by organizing operational workflows, reducing administrative overhead, and providing a unified experience for different user roles.
+- **Admin:** Manages the overall community, students, mentors, cohorts, and platform operations.
+- **Mentor:** Manages assigned students, cohorts, sessions, assignments, and student performance.
+- **Student:** Accesses learning resources, assignments, sessions, coding profiles, and personal progress.
 
-Rather than treating community management as a collection of disconnected tools, NEXORA approaches it as an integrated system with clearly separated functional domains.
+### Key Objectives
 
-## Engineering Objectives
-
-- **Modularity:** Organize the application into independent, maintainable feature domains.
-- **Scalability:** Establish an architecture that can evolve as the platform and its user base grow.
-- **Type Safety:** Use TypeScript to improve correctness and maintainability.
-- **Role-Based Experience:** Separate administrative, student, and mentor workflows.
-- **State Management:** Maintain predictable application state and development data persistence.
-- **Maintainability:** Use reusable components, shared types, schemas, and service layers.
-- **Extensibility:** Prepare the frontend for future backend and API integration.
-
-## Core Features
-
-### 1. Administrative Workspace
-- Administrative dashboard and overview.
-- Cohort creation and management.
-- Student and mentor management.
-- Course management and organization.
-- Curriculum and module management.
-- Lesson creation, editing, and deletion.
-- Course and curriculum status management.
-
-### 2. Student Workspace
-- Student-oriented dashboard.
-- Learning and course-related interfaces.
-- Cohort-related workflows.
-- Assignment and learning activity interfaces.
-
-### 3. Mentor Workspace
-- Mentor-oriented dashboard.
-- Mentor management interfaces.
-- Session-related workflows.
-- Student engagement and learning support interfaces.
-
-### 4. Course & Curriculum Management
-- Course creation and management.
-- Module-based curriculum organization.
-- Lesson management.
-- Support for video, article, document, quiz, and external-link lesson types.
-- Lesson status management.
-- Learning resource organization.
-- Lesson duration and ordering.
-
-### 5. Application Architecture
-- Role-oriented route organization.
-- Protected route infrastructure.
-- Reusable UI components.
-- Feature-based code organization.
-- Centralized state management.
-- Schema-based form validation.
+- Centralize community and cohort management.
+- Simplify student and mentor administration.
+- Provide structured assignment and session management.
+- Track student learning and coding performance.
+- Build a scalable foundation for developer intelligence.
+- Provide role-specific dashboards and experiences.
 
 ---
 
 ## Technology Stack
 
-| Layer | Technologies |
+### Frontend
+
+| Technology | Purpose |
 |---|---|
-| Frontend | React, TypeScript |
-| Build Tool | Vite |
-| Styling | Tailwind CSS |
-| UI Components | shadcn/ui |
-| Icons | Lucide React |
-| Routing | React Router |
-| State Management | Zustand |
-| Form Management | React Hook Form |
-| Validation | Zod |
-| Development Tools | VS Code, ESLint, Git |
+| React | Component-based UI development |
+| TypeScript | Type safety and maintainable code |
+| Vite | Frontend development and build tooling |
+| React Router | Application routing |
+| Zustand | Global state management |
+| Tailwind CSS | Responsive UI styling |
+| Lucide React | Icons |
+| Zod | Schema validation |
 
-### Planned Backend Stack
+### Backend
 
-| Layer | Planned Technology |
+| Technology | Purpose |
 |---|---|
-| Backend | Java, Spring Boot |
-| Database | PostgreSQL |
-| API Architecture | REST APIs |
-| Authentication | Backend-integrated authentication and authorization |
-| Deployment | Cloud-based frontend and backend hosting |
+| Java | Backend programming language |
+| Spring Boot | Backend application framework |
+| Spring Web | REST API development |
+| Spring Data JPA | Database interaction |
+| Hibernate | ORM |
+| PostgreSQL | Relational database |
+| Maven | Dependency and build management |
 
-*The backend stack represents the planned architecture and is not yet connected to the current frontend implementation.*
+*Backend modules and integrations are under development; the listed stack represents the intended backend architecture.*
+
+### Development Tools
+
+- Visual Studio Code
+- IntelliJ IDEA
+- Git and GitHub
+- PostgreSQL
+- Postman
+- Node.js and npm
 
 ---
 
-## System Architecture
+## Project Architecture
 
-NEXORA follows a feature-oriented frontend architecture.
-
-```text
-                 NEXORA APPLICATION
-                         |
-             +-----------+-----------+
-             |                       |
-        Application UI          Routing Layer
-             |                       |
-             +-----------+-----------+
-                         |
-                  Feature Modules
-                         |
-       +-----------------+-----------------+
-       |                 |                 |
-     Admin             Student           Mentor
-       |                 |                 |
-       +-----------------+-----------------+
-                         |
-                 Shared Components
-                         |
-             +-----------+-----------+
-             |           |           |
-           Hooks       Stores      Services
-             |           |           |
-             +-----------+-----------+
-                         |
-                Validation Schemas
-                         |
-              Development Data Layer
-                         |
-                Zustand Persistence
-                         |
-              Future Backend Integration
-                         |
-                 Spring Boot APIs
-                         |
-                    PostgreSQL
-```
-
-The frontend is organized around functional boundaries to make individual domains easier to develop, test, and extend.
-
----
-
-## Project Structure
+The project maintains separate frontend and backend applications.
 
 ```text
-community-os/
+NEXORA/
 │
 ├── frontend/
 │   ├── public/
-│   │
 │   ├── src/
-│   │   ├── assets/
+│   │   ├── app/
 │   │   ├── components/
-│   │   ├── config/
-│   │   ├── constants/
-│   │   │
 │   │   ├── features/
-│   │   │   ├── auth/
-│   │   │   ├── cohorts/
-│   │   │   ├── courses/
-│   │   │   ├── curriculum/
-│   │   │   ├── students/
-│   │   │   ├── mentors/
-│   │   │   ├── assignments/
-│   │   │   └── sessions/
-│   │   │
 │   │   ├── layouts/
 │   │   ├── pages/
 │   │   ├── routes/
+│   │   ├── services/
 │   │   ├── stores/
-│   │   ├── hooks/
 │   │   ├── types/
-│   │   └── utils/
+│   │   └── main.tsx
 │   │
 │   ├── package.json
 │   ├── tsconfig.json
 │   └── vite.config.ts
 │
+├── backend/
+│   ├── src/
+│   │   ├── main/
+│   │   │   ├── java/
+│   │   │   └── resources/
+│   │   └── test/
+│   └── pom.xml
+│
 └── README.md
 ```
 
-*The structure above represents the intended architectural organization; individual folders and modules may evolve during development.*
+*The backend directory structure above represents the intended organization. Adjust it to match the actual repository.*
+
+---
+
+## Core Modules & Features
+
+### 1. Admin Module
+
+Administrative workspace for managing the community.
+
+- Admin dashboard.
+- Student management.
+- Mentor management.
+- Cohort creation and management.
+- Student and mentor assignment.
+- Student details and performance information.
+- Administrative navigation.
+
+### 2. Mentor Module
+
+A dedicated workspace for mentors to manage their responsibilities.
+
+- Mentor dashboard.
+- My Cohorts.
+- My Students.
+- Student details.
+- Student progress monitoring.
+- Session management.
+- Assignment creation and management.
+- Assignment submission and review workflows.
+
+### 3. Student Module
+
+A dedicated learning workspace for students.
+
+- Student dashboard.
+- My Cohorts.
+- My Learning.
+- Sessions.
+- Assignments.
+- Coding profile information.
+- Student progress.
+- Developer performance tracking.
+
+### 4. Developer Intelligence
+
+Planned capabilities for bringing developer activity into one unified experience.
+
+Potential platform integrations:
+
+- GitHub
+- LeetCode
+- Codeforces
+- CodeChef
+- HackerRank
+- GeeksforGeeks
+- LinkedIn
+
+The objective is to provide a unified developer profile with coding activity, achievements, and performance insights.
+
+---
+
+## Current Development Progress
+
+The project is being developed incrementally, with frontend modules and backend integration tracked separately.
+
+| Module | Current status |
+|---|---|
+| React + Vite setup | Implemented |
+| TypeScript configuration | Implemented |
+| Role-based dashboard layouts | Implemented |
+| Admin frontend modules | In development |
+| Student frontend modules | In development |
+| Mentor frontend modules | In development |
+| Cohort management | In development |
+| Assignment management | In development |
+| Session management | In development |
+| Student performance tracking | In development |
+| Spring Boot backend | In development |
+| PostgreSQL integration | Pending integration |
+| REST API integration | Pending integration |
+| Authentication integration | Pending integration |
+| End-to-end testing | Pending |
+| Production deployment | Pending |
+
+**Latest milestone:** Frontend TypeScript compilation and Vite production build completed successfully. Functional testing has identified demo-account data mapping issues in the Mentor and Student dashboards, which are being addressed.
 
 ---
 
@@ -195,176 +202,184 @@ community-os/
 
 ### Prerequisites
 
-Install the following:
+Install the following tools:
 
-- Node.js 20 or later
+- Node.js 20+
 - npm
+- Java 17 or compatible project-required version
+- IntelliJ IDEA
+- PostgreSQL
 - Git
-- Visual Studio Code (recommended)
 
 ### 1. Clone the Repository
 
 ```bash
-git clone https://github.com/rishi02soni/Nexora.git
+git clone https://github.com/YOUR_USERNAME/NEXORA.git
+cd NEXORA
 ```
 
-### 2. Navigate to the Frontend
+Replace `YOUR_USERNAME` with your GitHub username and adjust the repository URL to match your actual repository.
+
+### 2. Frontend Setup
+
+Navigate to the frontend directory:
 
 ```bash
-cd Nexora/community-os/frontend
+cd frontend
 ```
 
-### 3. Install Dependencies
+Install dependencies:
 
 ```bash
 npm install
 ```
 
-### 4. Start the Development Server
+Start the development server:
 
 ```bash
 npm run dev
 ```
 
-### 5. Open the Application
-
-Open the local URL displayed by Vite, usually:
+Open the local URL displayed in the terminal, usually:
 
 ```text
 http://localhost:5173
 ```
 
-### 6. Production Build
+### 3. Frontend Production Build
+
+Run:
 
 ```bash
 npm run build
 ```
 
-To preview the production build locally:
+To preview the production build:
 
 ```bash
 npm run preview
 ```
 
+### 4. Backend Setup
+
+Open the backend project in IntelliJ IDEA.
+
+Configure PostgreSQL and the application's database connection in the backend configuration.
+
+Example configuration:
+
+```properties
+spring.datasource.url=jdbc:postgresql://localhost:5432/nexora
+spring.datasource.username=YOUR_DB_USERNAME
+spring.datasource.password=YOUR_DB_PASSWORD
+
+spring.jpa.hibernate.ddl-auto=update
+spring.jpa.show-sql=true
+```
+
+Use environment variables for credentials instead of committing passwords to GitHub.
+
+If the backend uses Maven, run:
+
+```bash
+mvn spring-boot:run
+```
+
+*Backend commands and database configuration should be adjusted to the actual Spring Boot project configuration.*
+
 ---
 
 ## Development Approach
 
-NEXORA is being developed using an incremental feature-based approach.
+NEXORA is being developed with a modular and maintainable architecture.
 
-The engineering workflow emphasizes:
+Key development principles:
 
-1. Defining functional requirements.
-2. Separating features into independent modules.
-3. Creating reusable components and shared interfaces.
-4. Implementing typed state management.
-5. Validating user input through schemas.
-6. Integrating feature workflows.
-7. Running production builds and resolving TypeScript errors.
-8. Preparing the application for backend integration.
+- Separation of frontend and backend responsibilities.
+- Reusable React components.
+- Type-safe application development.
+- Centralized state management.
+- Role-based routing and access control.
+- Schema-based validation.
+- REST API-based backend communication.
+- Relational database design.
+- Scalable feature-based folder organization.
 
-### State Management
-
-Zustand is used to manage client-side application state.
-
-Development workflows use browser-based persistence through Zustand middleware and localStorage.
-
-This currently supports development data persistence. It should not be treated as production database storage or server-side synchronization.
-
-### Validation
-
-Zod schemas are used to validate structured form data and maintain consistent data contracts across feature workflows.
+The backend is intended to use annotation-based Spring Boot configuration rather than XML-based configuration.
 
 ---
 
-## Current Development Status
+## Roadmap
 
-NEXORA is under active development.
+### Phase 1 – Frontend Foundation
+- [x] React and Vite setup
+- [x] TypeScript configuration
+- [x] Dashboard layouts
+- [x] Role-based navigation foundation
+- [ ] Complete functional testing
 
-| Component | Status |
-|---|---|
-| Frontend foundation | In Development |
-| Admin workspace | In Development |
-| Cohort management | In Development |
-| Student management | In Development |
-| Mentor management | In Development |
-| Course management | In Development |
-| Curriculum management | In Development |
-| Student workflows | In Development |
-| Mentor workflows | In Development |
-| Backend integration | Planned |
-| PostgreSQL integration | Planned |
-| Production authentication | Planned |
-| Deployment and production testing | Planned |
+### Phase 2 – Community Management
+- [x] Initial student management UI
+- [x] Initial mentor management UI
+- [x] Initial cohort management UI
+- [ ] Complete module integration
+- [ ] Validate all CRUD workflows
 
----
+### Phase 3 – Learning Management
+- [x] Initial assignment management UI
+- [x] Initial mentor session UI
+- [ ] Student assignment workflows
+- [ ] Session lifecycle integration
+- [ ] Submission and review validation
 
-## Engineering Roadmap
+### Phase 4 – Backend Development
+- [ ] Spring Boot application foundation
+- [ ] PostgreSQL database integration
+- [ ] Entity and repository layers
+- [ ] Service and controller layers
+- [ ] REST API development
+- [ ] Authentication and authorization
+- [ ] Frontend-backend integration
 
-### Phase 1 — Frontend Foundation
-- Application architecture.
-- Routing and layouts.
-- Shared UI components.
-- State management and validation.
+### Phase 5 – Developer Intelligence
+- [ ] GitHub integration
+- [ ] LeetCode integration
+- [ ] Competitive programming platform integration
+- [ ] Unified developer profiles
+- [ ] Performance analytics
+- [ ] Leaderboard functionality
 
-### Phase 2 — Core Management Modules
-- Cohort management.
-- Student management.
-- Mentor management.
-- Course management.
-
-### Phase 3 — Learning Management
-- Curriculum management.
-- Module and lesson workflows.
-- Learning resources.
-- Assignment and session workflows.
-
-### Phase 4 — Backend Engineering
-- Spring Boot application architecture.
-- REST API development.
-- PostgreSQL schema design.
-- Data persistence and integration.
-
-### Phase 5 — Security & Reliability
-- Authentication and authorization.
-- Role-based access control.
-- API validation.
-- Error handling.
-- Testing and performance optimization.
-
-### Phase 6 — Deployment
-- Production configuration.
-- CI/CD pipeline.
-- Cloud deployment.
-- Monitoring and operational readiness.
+### Phase 6 – Deployment
+- [ ] Production environment configuration
+- [ ] Frontend deployment
+- [ ] Backend deployment
+- [ ] Database hosting
+- [ ] Security review
+- [ ] End-to-end testing
 
 ---
 
-## Engineering Principles
+## Security Considerations
 
-The project is guided by the following principles:
+Planned security improvements include:
 
-- Separation of concerns.
-- Reusable and composable components.
-- Strong typing and explicit interfaces.
-- Predictable state transitions.
-- Consistent validation.
-- Maintainable feature boundaries.
-- Incremental development and verification.
+- Role-based authorization.
+- Secure authentication.
+- Input validation.
+- Environment-based configuration.
+- Secure password handling.
+- API access protection.
+- Database credential protection.
+
+Development preview screens and mock data must not be treated as production authentication or authorization.
 
 ---
 
-## Future Scope
+## Project Status
 
-Potential future capabilities include:
+**Active Development**
 
-- Centralized learning analytics.
-- Student performance tracking.
-- Mentor-student collaboration workflows.
-- Automated cohort operations.
-- Learning progress insights.
-- Notification and communication systems.
-- Scalable multi-community support.
+NEXORA is currently under active development. The frontend foundation and multiple dashboard modules have been created. Backend implementation, real authentication, database integration, and end-to-end functionality are being developed and validated progressively.
 
 ---
 
@@ -372,20 +387,23 @@ Potential future capabilities include:
 
 **Rishi Soni**
 
-Software Developer | Full-Stack Development | System Design
+Software Developer | Full-Stack Development | Java | Spring Boot | React | TypeScript
 
-GitHub: [@rishi02soni](https://github.com/rishi02soni)
+- GitHub: https://github.com/rishi02soni
+- LinkedIn: https://www.linkedin.com/in/rishi-soni-28986923b/
 
 ---
 
 ## License
 
-This repository is currently maintained as a private project.
-
-All rights are reserved unless otherwise specified by the repository owner.
+This project is currently under development. Licensing information will be added when the project license is finalized.
 
 ---
 
 <p align="center">
-  <strong>NEXORA — Bringing Learning Communities Together.</strong>
-</p>   
+  <strong>NEXORA – Learn. Build. Connect. Grow.</strong>
+</p>
+
+<p align="center">
+  Building a connected ecosystem for communities and developer growth.
+</p>
